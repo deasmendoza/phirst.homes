@@ -3,6 +3,7 @@
 import * as React from "react"
 import gsap from "gsap"
 import { createPortal } from "react-dom"
+import { copyPictures, downloadPictures } from "@/lib/photo-share"
 
 /*
  * Sneaker Product Hero — a product-detail section for one shoe in several
@@ -266,6 +267,13 @@ export default function SneakerProductHero({
   // "listing" mode shows three pictures at a time; `first` is the first one shown.
   const [shownFrom, setShownFrom] = React.useState(0)
   React.useEffect(() => setShownFrom(0), [thumbSet, tab])
+  // "listing" mode: the Copy / Download buttons under the thumbnails.
+  const [share, setShare] = React.useState(null as null | { kind: "busy" | "done" | "fail"; text: string })
+  const shareTimer = React.useRef(0)
+  React.useEffect(() => setShare(null), [thumbSet, tab])
+  React.useEffect(() => () => window.clearTimeout(shareTimer.current), [])
+  // Whether the last press in the photo viewer was a finger (long-press there zooms instead of opening a menu).
+  const viewerTouch = React.useRef(false)
 
   const stats = sizeStats(
     sizes.find((s) => s.label === size),
@@ -595,6 +603,33 @@ export default function SneakerProductHero({
   const small = (vw: SneakerView): SneakerView => ({ ...vw, src: vw.thumb ?? vw.src })
   const ZOOM = listing ? 2.5 : 2.2
 
+  const flash = (kind: "busy" | "done" | "fail", text: string) => {
+    window.clearTimeout(shareTimer.current)
+    setShare({ kind, text })
+    if (kind !== "busy") shareTimer.current = window.setTimeout(() => setShare(null), kind === "fail" ? 6000 : 3500)
+  }
+  const groupName = groups[tabIx]?.label ?? "Photos"
+  const onCopyAll = async () => {
+    if (!views.length) return
+    flash("busy", "Copying…")
+    try {
+      await copyPictures(views.map((vw) => vw.src))
+      flash("done", `${views.length} ${groupName.toLowerCase()} picture${views.length === 1 ? "" : "s"} copied as one image. Paste with Ctrl+V.`)
+    } catch {
+      flash("fail", "This browser can't copy pictures. Use Download instead.")
+    }
+  }
+  const onDownloadAll = async () => {
+    if (!views.length) return
+    flash("busy", "Downloading…")
+    try {
+      await downloadPictures(views.map((vw, i) => ({ src: vw.src, name: `${v?.name ?? "House"} - ${groupName} ${i + 1}` })))
+      flash("done", `${views.length} picture${views.length === 1 ? "" : "s"} saved to Downloads.`)
+    } catch {
+      flash("fail", "Download failed. Please try again.")
+    }
+  }
+
   // Gallery: open, step, close, keyboard.
   const openViewer = (i: number) => {
     opener.current = document.activeElement as HTMLElement | null
@@ -710,6 +745,18 @@ export default function SneakerProductHero({
 .snp-zoomhint{position:absolute;left:14px;bottom:12px;padding:5px 10px;border-radius:999px;background:color-mix(in oklab,var(--color-background) 70%,transparent);
   font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-muted-foreground);pointer-events:none;transition:opacity .25s}
 .snp-zoomhint[data-zoom="true"]{opacity:0}
+.snp-root[data-mode="listing"] .snp-thumb{position:relative}
+.snp-saveimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;-webkit-user-drag:none}
+.snp-share{margin-top:1.3cqw}
+.snp-sharerow{display:flex;align-items:center;gap:1cqw;width:max-content}
+.snp-sharebtn{display:inline-flex;white-space:nowrap;align-items:center;gap:.6cqw;padding:.55cqw 1.2cqw;border-radius:999px;font-size:max(11px,.95cqw);font-weight:500;
+  border:1px solid color-mix(in oklab,var(--color-foreground) 35%,transparent);transition:background .2s,color .2s,opacity .2s}
+.snp-sharebtn svg{width:max(13px,1.1cqw);height:max(13px,1.1cqw)}
+.snp-sharebtn:not(:disabled):hover{background:var(--snp-accent,var(--color-foreground));color:var(--snp-accent-fg,var(--color-background));border-color:transparent}
+.snp-sharebtn:disabled{opacity:.5;cursor:progress}
+.snp-sharemsg{display:block;margin-top:.6cqw;min-height:1.4em;font-size:max(10px,.85cqw);color:var(--color-muted-foreground)}
+.snp-sharemsg[data-kind="done"]{color:#4ade80}
+.snp-sharemsg[data-kind="fail"]{color:#fca5a5}
 .snp-root[data-mode="listing"] .snp-shoe{object-position:50% 100%}
 .snp-root[data-mode="listing"] .snp-shoe.snp-reflect{transform-origin:50% 100%;
   -webkit-mask-image:linear-gradient(to bottom,transparent 45%,#000 100%);mask-image:linear-gradient(to bottom,transparent 45%,#000 100%)}
@@ -871,6 +918,10 @@ a.snp-cta{text-decoration:none}
   .snp-root[data-mode="listing"] .snp-thumb{width:76px;height:52px}
   .snp-arrow{width:34px;height:34px}
   .snp-tabs + .snp-thumbs{margin-top:10px}
+  .snp-share{margin-top:12px}
+  .snp-sharerow{gap:10px}
+  .snp-sharemsg{margin-top:6px}
+  .snp-sharebtn{padding:7px 14px;gap:6px}
   .snp-chip{padding:7px 12px;font-size:13px}
   .snp-actions{margin-top:22px;gap:20px}
   .snp-cta{flex:1}
@@ -931,6 +982,7 @@ a.snp-cta{text-decoration:none}
               {views.slice(listing ? shownFrom : 0, (listing ? shownFrom : 0) + 3).map((vw, i) => (
                 <button key={shownFrom + i} type="button" className="snp-thumb" aria-label={`View ${vw.label ?? `photo ${shownFrom + i + 1}`}`} onClick={() => openViewer((listing ? shownFrom : 0) + i)}>
                   <span className="snp-view" style={viewStyle(small(vw))} />
+                  {listing && <img className="snp-saveimg" src={vw.src} alt="" loading="lazy" draggable={false} />}
                 </button>
               ))}
             </span>
@@ -947,6 +999,26 @@ a.snp-cta{text-decoration:none}
               </button>
             )}
           </div>
+          {listing && views.length > 0 && (
+            <div className="snp-share snp-fade" key={"s" + thumbSet + "-" + tabIx}>
+              <span className="snp-sharerow">
+              <button type="button" className="snp-sharebtn" onClick={onCopyAll} disabled={share?.kind === "busy"}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="12" height="12" rx="2" />
+                  <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+                </svg>
+                Copy images
+              </button>
+              <button type="button" className="snp-sharebtn" onClick={onDownloadAll} disabled={share?.kind === "busy"}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 3v12M7 10l5 5 5-5M4 21h16" />
+                </svg>
+                Download
+              </button>
+              </span>
+              <span className="snp-sharemsg" data-kind={share?.kind} role="status" aria-live="polite">{share?.text ?? ""}</span>
+            </div>
+          )}
         </div>
 
         <div
@@ -1169,7 +1241,9 @@ a.snp-cta{text-decoration:none}
                 setVZoom((z) => !z)
               }}
               onPointerDown={(e) => {
-                if (!listing || (e.target as HTMLElement).closest("button")) return
+                viewerTouch.current = e.pointerType === "touch"
+                // Only the main button zooms; the right button opens the browser's Save / Copy image menu.
+                if (!listing || e.button !== 0 || (e.target as HTMLElement).closest("button")) return
                 e.currentTarget.setPointerCapture(e.pointerId)
                 const r = e.currentTarget.getBoundingClientRect()
                 const el = e.currentTarget.firstElementChild as HTMLElement | null
@@ -1178,7 +1252,9 @@ a.snp-cta{text-decoration:none}
               }}
               onPointerUp={() => listing && setVZoom(false)}
               onPointerCancel={() => listing && setVZoom(false)}
-              onContextMenu={(e) => listing && e.preventDefault()}
+              onContextMenu={(e) => {
+                if (listing && viewerTouch.current) e.preventDefault()
+              }}
               onPointerMove={(e) => {
                 if (!vZoom) return
                 const r = e.currentTarget.getBoundingClientRect()
@@ -1195,6 +1271,7 @@ a.snp-cta{text-decoration:none}
                 role="img"
                 aria-label={`${v?.name} ${views[viewer].label ?? ""}`}
               />
+              {listing && <img className="snp-saveimg" src={views[viewer].src} alt="" draggable={false} />}
               {listing && <span className="snp-zoomhint" data-zoom={vZoom} aria-hidden="true">Hold to zoom</span>}
               <button type="button" className="snp-vbtn snp-nav-l" aria-label="Previous photo" onClick={() => step(-1)}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
