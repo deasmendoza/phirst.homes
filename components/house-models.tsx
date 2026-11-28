@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ROUTE_EVENT } from '@/components/book-viewing';
 import { SectionSeam } from '@/components/ui/section-seam';
 import SneakerProductHero, { type SneakerVariant } from '@/components/ui/sneaker-product-hero';
-import { HOUSES, houseStats, photoGroups, specLines, type House, type HouseStats } from '@/lib/house-models';
+import { HOUSES, houseFromPath, housePath, houseStats, photoGroups, specLines, type House, type HouseStats } from '@/lib/house-models';
 import { loadInventory, type Unit } from '@/lib/inventory';
 
 // The component reads these three colours; the site is dark, so they are set for dark here.
@@ -91,6 +92,23 @@ function Prices({ house, stats }: { house: House; stats: HouseStats | null | und
 
 export function HouseModels() {
   const [units, setUnits] = useState<Unit[] | null>(null);
+  // /house-models/calista opens with Calista showing; picking a house puts its address in the bar.
+  const [first] = useState(() => houseFromPath(location.pathname) ?? 0);
+  const selectRef = useRef<((i: number) => void) | null>(null);
+
+  useEffect(() => {
+    // A link to /house-models/amani, or Back/Forward, shows that house.
+    const sync = () => {
+      const i = houseFromPath(location.pathname);
+      if (i != null) selectRef.current?.(i);
+    };
+    window.addEventListener(ROUTE_EVENT, sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener(ROUTE_EVENT, sync);
+      window.removeEventListener('popstate', sync);
+    };
+  }, []);
 
   useEffect(() => {
     const ctl = new AbortController();
@@ -109,25 +127,31 @@ export function HouseModels() {
       <SneakerProductHero
         mode="listing"
         variants={variants}
-        defaultVariant={0}
+        defaultVariant={first}
         accent={GOLD}
         accentText="#171c3a"
         wordSize={5.5}
         style={THEME}
         loupe={false}
-        renderAside={({ active, select }) => (
+        renderAside={({ active, select }) => {
+          selectRef.current = select;
+          return (
           <>
             <Prices house={HOUSES[active]} stats={stats.get(HOUSES[active].name)} />
             <span className="snp-label mt-[2.6cqw] block">HOUSE MODEL</span>
             <div className="snp-chips" role="group" aria-label="House model">
               {HOUSES.map((h, i) => (
-                <button key={h.name} type="button" className="snp-chip" aria-pressed={i === active} onClick={() => select(i)}>
+                <button key={h.name} type="button" className="snp-chip" aria-pressed={i === active} onClick={() => {
+                    select(i);
+                    if (location.pathname !== housePath(h)) history.replaceState(null, '', housePath(h) + location.search);
+                  }}>
                   {h.name}
                 </button>
               ))}
             </div>
           </>
-        )}
+          );
+        }}
       />
     </div>
   );

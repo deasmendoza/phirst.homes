@@ -57,9 +57,12 @@ Hero (`components/hero-scroll.tsx`, desktop only; `src/hero-config.ts` switches 
 `/house-models /locations /calculator /requirements /careers /book-a-viewing /contact`
 (`/how-to-buy` becomes `/calculator`). A new section address needs BOTH `SECTIONS` in
 `src/App.tsx` and a redirect in `netlify.toml`.
+Each house has its own address, `/house-models/<id>` (ids in `lib/house-models.ts`, e.g.
+`/house-models/calista`): it opens House Models with that house showing, and picking a house
+changes the address. A new house id also needs its redirect in `netlify.toml` and `public/sitemap.xml`.
 
 **Other pages:**
-- `/application`: Sellers Accreditation Form (`components/application-page.tsx`, `signature-pad.tsx`,
+- `/careers/application`: Sellers Accreditation Form (the old `/application` redirects there) (`components/application-page.tsx`, `signature-pad.tsx`,
   PDF in `lib/saf/`, uploads `lib/upload.ts`).
 - `/login`: homepage with the staff sign-in box open (not indexed).
 - `/admin`: private admin, loaded only on that address (`components/admin/`): dashboard,

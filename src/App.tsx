@@ -6,6 +6,7 @@ import { MobileHeader } from '@/components/mobile-header';
 import { SHOW_REQUIREMENTS_EVENT } from '@/lib/events';
 import { Calculator } from '@/components/calculator';
 import { HouseModels } from '@/components/house-models';
+import { houseFromPath } from '@/lib/house-models';
 import { BookViewing, ROUTE_EVENT } from '@/components/book-viewing';
 import { Careers } from '@/components/careers';
 import { ApplicationPage } from '@/components/application-page';
@@ -44,9 +45,17 @@ const normalize = (path: string) => {
   const p = path.replace(/\/+$/, '') || '/';
   return ALIASES[p] ?? p;
 };
+// The section an address opens. /house-models/calista (one per house) opens House Models too.
+const sectionOf = (path: string): string | undefined => {
+  const p = normalize(path);
+  return SECTIONS[p] ?? (houseFromPath(p) != null ? 'house-models' : undefined);
+};
+// The Sellers Accreditation Form lives under Careers; the old /application still opens it.
+const APPLICATION_PATH = '/careers/application';
+const isApplication = (path: string) => [APPLICATION_PATH, '/application'].includes(normalize(path));
 
 function scrollToPath(path: string, behavior: ScrollBehavior) {
-  const id = SECTIONS[normalize(path)];
+  const id = sectionOf(path);
   if (id) document.getElementById(id)?.scrollIntoView({ behavior });
   else window.scrollTo({ top: 0, behavior });
 }
@@ -60,7 +69,7 @@ function useSectionRoutes() {
     // the old /how-to-buy becomes /calculator
     else if (normalize(location.pathname) !== (location.pathname.replace(/\/+$/, '') || '/')) history.replaceState(null, '', normalize(location.pathname) + location.search);
     showRequirementsIf(location.pathname);
-    if (SECTIONS[normalize(location.pathname)]) scrollToPath(location.pathname, 'instant');
+    if (sectionOf(location.pathname)) scrollToPath(location.pathname, 'instant');
 
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -69,9 +78,9 @@ function useSectionRoutes() {
       const url = new URL(link.href, location.href);
       const path = normalize(url.pathname);
       if (url.origin !== location.origin || url.hash) return;
-      if (path !== '/' && !SECTIONS[path]) return;
+      if (path !== '/' && !sectionOf(path)) return;
       // Only section links may carry details (the calculator's unit, for the booking form).
-      if (url.search && !SECTIONS[path]) return;
+      if (url.search && !sectionOf(path)) return;
       e.preventDefault();
       if (normalize(location.pathname) !== path || location.search !== url.search) history.pushState(null, '', path + url.search);
       window.dispatchEvent(new Event(ROUTE_EVENT));
@@ -147,9 +156,11 @@ function Home({ login = false }: { login?: boolean }) {
   );
 }
 
-/** /application is a page of its own: the Sellers Accreditation Form, under the usual menu and footer. */
+/** /careers/application is a page of its own: the Sellers Accreditation Form, under the usual menu and footer. */
 function ApplicationRoute() {
   useEffect(() => {
+    // The old /application address shows the new one.
+    if (normalize(location.pathname) !== APPLICATION_PATH) history.replaceState(null, '', APPLICATION_PATH + location.search);
     document.title = 'Sellers Accreditation Form | PHIRST.HOMES';
   }, []);
   return (
@@ -168,7 +179,7 @@ function ApplicationRoute() {
 }
 
 export default function App() {
-  const [onApplication] = useState(() => normalize(location.pathname) === '/application');
+  const [onApplication] = useState(() => isApplication(location.pathname));
   const [onAdmin] = useState(() => normalize(location.pathname) === '/admin');
   const [onLogin] = useState(() => normalize(location.pathname) === '/login');
   if (onAdmin) return <Suspense fallback={null}><AdminPage /></Suspense>;

@@ -129,3 +129,14 @@ export function houseStats(h: House, units: Unit[]): HouseStats | null {
   ).filter((c): c is PriceColumn => c != null);
   return { provinces: provinces.map((p) => (p === 'Other' ? projectLabel(mine[0].project) : p)), columns };
 }
+
+/** The address of one house on the site, e.g. /house-models/calista. */
+export const housePath = (h: House) => `/house-models/${h.id}`;
+
+/** Which house an address like /house-models/calista points to (its index in HOUSES), or null. */
+export function houseFromPath(path: string): number | null {
+  const m = /^\/house-models\/([^/]+)\/?$/.exec(path);
+  if (!m) return null;
+  const i = HOUSES.findIndex((h) => h.id === m[1].toLowerCase());
+  return i < 0 ? null : i;
+}

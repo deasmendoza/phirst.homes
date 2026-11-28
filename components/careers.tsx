@@ -1,6 +1,6 @@
 // Careers: a split-screen recruitment section. Everything except the portrait is real
 // text and real buttons, so it stays sharp, readable and editable. "Apply Now!" goes to the
-// application page (/application, components/application-page.tsx).
+// application page (/careers/application, components/application-page.tsx).
 
 import { SectionSeam } from '@/components/ui/section-seam';
 
@@ -133,7 +133,7 @@ export function Careers() {
           {/* Apply */}
           <div className="mt-5 flex flex-wrap gap-3">
             <a
-              href="/application"
+              href="/careers/application"
               className={`${GOLD_BUTTON} inline-flex h-[54px] w-full items-center justify-center gap-3 rounded-xl px-7 text-[19px] sm:w-auto font-bold text-[#14100a] shadow-[0_10px_30px_rgba(231,207,155,0.22)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
             >
               <span className="grid size-9 place-items-center rounded-full bg-[#0a1020] text-[#f1dcaa]">
