@@ -1,4 +1,4 @@
-// Page Not Found (404): a glitching "Ay, walang ganitong page, bes.", a short line, and "Take me home"
+// Page Not Found (404): a glitching "Ay, walang ganitong page, bes." and "Take me home"
 // back to phirst.homes. (The glitching "404" is still in components/ui/glitchy-404-1.tsx if wanted.)
 // Shown for any address the site does not know (Netlify serves dist/404.html, a copy of the app).
 
@@ -18,14 +18,11 @@ export function NotFoundPage() {
   }, []);
 
   return (
-    <section className="flex min-h-svh flex-col items-center justify-center px-4 pb-16 pt-28 text-center">
+    <section className="flex min-h-svh flex-col items-center justify-center px-4 pb-32 pt-0 text-center lg:pb-16 lg:pt-28">
       <p className="text-[13px] font-semibold uppercase tracking-[0.22em] text-gold">404 · Page not found</p>
       <h1 className="mt-4 w-[min(900px,100%)]">
         <GlitchyText lines={['Ay, walang ganitong', 'page, bes.']} size={68} />
       </h1>
-      <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/70">
-        Baka mali ang link, o lumipat na ang page. Balik ka na lang sa home!
-      </p>
       <a
         href="/"
         className="mt-8 inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-[15px] font-semibold text-[#171c3a] no-underline transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft"
