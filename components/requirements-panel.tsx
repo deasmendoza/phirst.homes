@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
+import { SectionSeam } from '@/components/ui/section-seam';
 
-// Reservation requirements shown in the calculator's right panel until a computation is made.
+// Reservation requirements: their own section (/requirements), centred under the calculator.
 // Content supplied by the owner (November 2026).
 
 export type RequirementsTab = 'initial' | 'next';
@@ -286,11 +287,8 @@ export function RequirementsPanel({ tab, onTab }: { tab: RequirementsTab; onTab:
     ['initial', 'Initial Requirements', 'clipboard'],
     ['next', 'Next Requirements', 'doc'],
   ];
-  // On desktop the panel takes the height of the form beside it and keeps it on both tabs:
-  // it is laid over its cell, so its own content never stretches the row.
   return (
-    <div className="flex h-full flex-col lg:relative lg:min-h-[460px] lg:flex-1">
-    <div className="flex h-full flex-col lg:absolute lg:inset-0">
+    <div className="flex flex-col">
       <div role="tablist" aria-label="Reservation requirements" className="grid grid-cols-2 gap-2 border-b border-[#e0bf78]/40 pb-3">
         {tabs.map(([key, label, icon]) => {
           const active = tab === key;
@@ -322,10 +320,30 @@ export function RequirementsPanel({ tab, onTab }: { tab: RequirementsTab; onTab:
           );
         })}
       </div>
-      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${tab}`} className="flex flex-1 flex-col pt-5 lg:min-h-0 lg:overflow-y-auto lg:[scrollbar-color:rgba(224,191,120,0.55)_transparent] lg:[scrollbar-width:thin]">
+      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${tab}`} className="flex flex-col pt-5">
         {tab === 'initial' ? <Initial /> : <Next />}
       </div>
     </div>
-    </div>
+  );
+}
+
+/** The Requirements section of the homepage (/requirements). */
+export function Requirements() {
+  const [tab, setTab] = useState<RequirementsTab>('initial');
+  return (
+    <section id="requirements" aria-labelledby="requirements-title" className="relative isolate px-4 py-12 sm:px-8 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:px-10 lg:pb-9 lg:pt-[88px]">
+      <SectionSeam />
+      <div className="mx-auto w-full max-w-[960px]">
+        <div className="mb-6 text-center">
+          <h2 id="requirements-title" className="font-serif text-[27px] font-semibold leading-tight text-white xl:text-[29px]">
+            Reservation <span className="text-gold">Requirements</span>
+          </h2>
+          <p className="mt-1 text-[15px] text-white/85">What to prepare when you reserve, and what comes next.</p>
+        </div>
+        <div className="rounded-2xl border border-white/20 bg-[#0a1120]/90 p-5 backdrop-blur-sm sm:p-6">
+          <RequirementsPanel tab={tab} onTab={setTab} />
+        </div>
+      </div>
+    </section>
   );
 }

@@ -3,8 +3,8 @@ import { Hero } from '@/components/hero';
 import { HeroScroll } from '@/components/hero-scroll';
 import { pickHero } from '@/src/hero-config';
 import { MobileHeader } from '@/components/mobile-header';
-import { SHOW_REQUIREMENTS_EVENT } from '@/lib/events';
 import { Calculator } from '@/components/calculator';
+import { Requirements } from '@/components/requirements-panel';
 import { HouseModels } from '@/components/house-models';
 import { houseFromPath } from '@/lib/house-models';
 import { BookViewing, ROUTE_EVENT } from '@/components/book-viewing';
@@ -35,13 +35,9 @@ function useDesktop() {
 }
 
 // Sections of the homepage that have their own clean address (no "#").
-const SECTIONS: Record<string, string> = { '/house-models': 'house-models', '/locations': 'locations', '/calculator': 'calculator', '/requirements': 'calculator', '/careers': 'careers', '/book-a-viewing': 'book-a-viewing', '/contact': 'contact' };
+const SECTIONS: Record<string, string> = { '/house-models': 'house-models', '/locations': 'locations', '/calculator': 'calculator', '/requirements': 'requirements', '/careers': 'careers', '/book-a-viewing': 'book-a-viewing', '/contact': 'contact' };
 // Other addresses that open a section; the address bar then shows the section's own address.
 const ALIASES: Record<string, string> = { '/how-to-buy': '/calculator' };
-// /requirements opens the calculator section with the requirements showing.
-const showRequirementsIf = (path: string) => {
-  if (normalize(path) === '/requirements') window.dispatchEvent(new Event(SHOW_REQUIREMENTS_EVENT));
-};
 const normalize = (path: string) => {
   const p = path.replace(/\/+$/, '') || '/';
   return ALIASES[p] ?? p;
@@ -69,7 +65,6 @@ function useSectionRoutes() {
     if (location.hash && SECTIONS[fromHash]) history.replaceState(null, '', fromHash);
     // the old /how-to-buy becomes /calculator
     else if (normalize(location.pathname) !== (location.pathname.replace(/\/+$/, '') || '/')) history.replaceState(null, '', normalize(location.pathname) + location.search);
-    showRequirementsIf(location.pathname);
     if (sectionOf(location.pathname)) scrollToPath(location.pathname, 'instant');
 
     const onClick = (e: MouseEvent) => {
@@ -85,11 +80,9 @@ function useSectionRoutes() {
       e.preventDefault();
       if (normalize(location.pathname) !== path || location.search !== url.search) history.pushState(null, '', path + url.search);
       window.dispatchEvent(new Event(ROUTE_EVENT));
-      showRequirementsIf(path);
       scrollToPath(path, 'smooth');
     };
     const onPop = () => {
-      showRequirementsIf(location.pathname);
       scrollToPath(location.pathname, 'smooth');
     };
 
@@ -142,6 +135,9 @@ function Home({ login = false }: { login?: boolean }) {
         </FitScreen>
         <FitScreen>
           <Calculator />
+        </FitScreen>
+        <FitScreen>
+          <Requirements />
         </FitScreen>
         <FitScreen>
           <BookViewing />

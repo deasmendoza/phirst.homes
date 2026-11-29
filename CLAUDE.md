@@ -49,12 +49,14 @@ www.phirst.homes, Team M-BIGTIME, an accredited PHirst sales team). Scripts: `np
 Hero (`components/hero-scroll.tsx`, desktop only; `src/hero-config.ts` switches to the original
 `hero.tsx`, or add `?hero=original`) -> House Models (`house-models.tsx`, data in
 `lib/house-models.ts`, `lib/house-photos.ts`) -> Locations (`locations.tsx`, `lib/locations.ts`,
-`lib/ph-map.ts`) -> Calculator (`calculator.tsx`, `requirements-panel.tsx`) -> Book a Viewing
+`lib/ph-map.ts`) -> Calculator (`calculator.tsx`, sheet in `computation-sheet.tsx`) -> Requirements
+(`requirements-panel.tsx`, its own centred section) -> Book a Viewing
 (`book-viewing.tsx`) -> Careers (`careers.tsx`) -> Footer (`site-footer.tsx`). Menu: `site-nav.tsx`
 (desktop), `mobile-header.tsx` (phones; below 1024px there is no hero). Shared look: `components/ui/`.
 
 **Clean addresses** are rewrites to `index.html` (`netlify.toml`) that scroll to a section:
 `/house-models /locations /calculator /requirements /careers /book-a-viewing /contact`
+(`/requirements` is its own section, `#requirements`)
 (`/how-to-buy` becomes `/calculator`). A new section address needs BOTH `SECTIONS` in
 `src/App.tsx` and a redirect in `netlify.toml`.
 Each house has its own address, `/house-models/<id>` (ids in `lib/house-models.ts`, e.g.
@@ -82,16 +84,12 @@ preview deploys and live keep their data apart.
 
 ## 6. Calculator: current state (keep all of this)
 
-Newest calculator work is NOT in `claude/latest` yet. As of 24 Nov 2026 it sits on
-`claude/calculator-v2` (3 commits ahead of `latest`) and `claude/nice-mayer-0dw46o`, which is
-`calculator-v2` plus 1 newer commit (20% in 12/18 months, Spot 20%, and the 30/60/90-day and
-reservation-month Spot 5% terms). Start calculator work from the newest of these (check with
-`git log origin/claude/latest..origin/<branch>`) and merge into `claude/latest` only when the
-owner says it is OK. Those branches only touch `components/calculator.tsx`, `lib/compute.ts`,
-`lib/inventory.ts`.
+The calculator branches (`claude/calculator-v2`, `claude/nice-mayer-0dw46o`) are merged into
+`claude/latest`; work from `claude/latest`.
 
 - Files: `lib/compute.ts` (formulas), `components/calculator.tsx` (screen),
-  `components/requirements-panel.tsx`, `lib/inventory.ts` (online inventory only, `/api/inventory`).
+  `components/computation-sheet.tsx` (the Sample Computation Sheet and its PNG),
+  `lib/inventory.ts` (online inventory only, `/api/inventory`).
 - Formulas follow the two OFFICIAL templates of 7 Nov 2026 (SELLERS-COPY_OCS-TEMPLATE-PIF and
   -BANK). Never invent prices, rates, terms or discounts. Check against the Excel templates
   whenever `lib/compute.ts` changes.
@@ -105,10 +103,17 @@ owner says it is OK. Those branches only touch `components/calculator.tsx`, `lib
 - Pag-IBIG is blocked for Unna, Dua, Brenna, Cartland, Charles, Christie, Corin.
 - Inputs: Location/Project, House Model, Block & Lot (Memo Terms grouped by TCP first, RSBS last),
   Financing, Payment Term, Years to Pay. No RSBS restriction on terms (RSBS is only a tag).
-- Heading: "Sample Computation". Menu tabs: Calculator (`/calculator`) and Requirements (`/requirements`).
-- Right panel: Initial / Next Requirements tabs until Compute; Reset / Back to Requirements.
-- Result buttons: Book a Viewing, Inquire about this unit (Marielle's Messenger), Save / Print (one A4 page).
-- Turnover shown = inventory date + 3 months. A house picture per model in the result header.
+- Heading: "Sample Computation". Menu: Calculator (`/calculator`); Requirements (`/requirements`) is a
+  separate section below it (Initial / Next Requirements tabs).
+- Left: the inputs, then Compute and Reset; after a computation, Copy image and Save PNG.
+- Right: "How to use the calculator" until Compute; then the Sample Computation Sheet (landscape A4,
+  1754x1240, design approved by the owner on 29 Nov 2026). It is turned into a PNG (`html-to-image`)
+  that lies invisibly over the sheet, so right-click Save / Copy image works; tapping opens it.
+  No Book a Viewing / Inquire / Save-Print buttons and no print layout any more (owner, 29 Nov 2026).
+- Sheet: unit strip (picture, project, Phase / Block / Lot each centred, areas, model, turnover),
+  price details, balance, amortization for EVERY years-to-pay of the financing with the chosen one
+  highlighted, and the downpayment schedule one month per line. No due dates (no rule for them yet).
+- Turnover shown = inventory date + 3 months. A house picture per model in the sheet.
 
 ## 7. Starting a new chat
 

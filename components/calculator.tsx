@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { RequirementsPanel, type RequirementsTab } from '@/components/requirements-panel';
-import { SHOW_REQUIREMENTS_EVENT } from '@/lib/events';
+import { ScaledSheet, type SheetData } from '@/components/computation-sheet';
 import { Select, type Option } from '@/components/ui/select';
 import { SectionSeam } from '@/components/ui/section-seam';
 import { FINANCING, YEARS, loan, pagibigAvailable, price, reservationFee, termsFor, type Financing } from '@/lib/compute';
@@ -25,7 +24,6 @@ const MESSENGER = 'https://m.me/marielle.medina.16';
 
 const peso = new Intl.NumberFormat('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const money = (n: number) => `₱${peso.format(n)}`;
-const pct = (n: number) => `${+(n * 100).toFixed(2)}%`;
 const termsLabel = (terms: string) => titleCase(terms).replace('Rsbs', 'RSBS').replace(' The ', ' the ');
 
 const ICONS: Record<string, ReactNode> = {
@@ -38,7 +36,6 @@ const ICONS: Record<string, ReactNode> = {
   calculator: <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" /></>,
   reset: <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5" />,
   chat: <path d="M4 5.5h16v11H10l-4.5 3.5v-3.5H4v-11Z" />,
-  print: <><path d="M7 8V3.5h10V8M7 17H4.5V9.5a1.5 1.5 0 0 1 1.5-1.5h12a1.5 1.5 0 0 1 1.5 1.5V17H17" /><rect x="7" y="13.5" width="10" height="7" /></>,
   coins: <><ellipse cx="9" cy="7" rx="5.5" ry="2.5" /><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5M3.5 11v4c0 1.4 2.5 2.5 5.5 2.5" /><ellipse cx="15" cy="13" rx="5.5" ry="2.5" /><path d="M9.5 13v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5v-4" /></>,
   wallet: <><path d="M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-11Zm0 0 11-3.5v3.5" /><path d="M16 14h.01" /></>,
   bank: <path d="M3.5 9.5 12 4l8.5 5.5M5 9.5h14M6.5 9.5V17M10 9.5V17M14 9.5V17M17.5 9.5V17M4 20h16M5 17h14" />,
@@ -47,6 +44,8 @@ const ICONS: Record<string, ReactNode> = {
   mail: <><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="m3.5 7 8.5 6.5L20.5 7" /></>,
   tools: <path d="m14 6.5 3.5-3.5a4.5 4.5 0 0 1-5.5 5.5L5.5 15a2 2 0 1 0 3 3l6.5-6.5a4.5 4.5 0 0 0 5.5-5.5L17 9.5" />,
   empty: <><path d="M3 12 10 6l7 6M5 11v8h10v-8" /><rect x="13.5" y="12.5" width="7" height="8.5" rx="1" /><path d="M15.5 15h3M15.5 17.5h.01M18.5 17.5h.01M15.5 19.2h.01M18.5 19.2h.01" /></>,
+  copy: <><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></>,
+  download: <path d="M12 3v12M7 10l5 5 5-5M4 21h16" />,
   nounit: <><path d="M3 12 10.5 5.5 18 12M5 11v8.5h8" /><circle cx="17.5" cy="17.5" r="3.5" /><path d="m16.2 16.2 2.6 2.6M18.8 16.2l-2.6 2.6" /></>,
 };
 
@@ -70,43 +69,48 @@ function Field({ icon, label, children }: { icon: string; label: string; childre
   );
 }
 
-function Row({ label, value, highlight, grow }: { label: string; value: ReactNode; highlight?: boolean; grow?: boolean }) {
-  return (
-    <div
-      className={`flex justify-between gap-4 px-3.5 py-[7px] text-[15px] ${grow ? 'flex-1 items-center' : 'items-baseline'} ${
-        highlight ? 'bg-[#f0d48a] font-bold' : 'border-b border-black/10 last:border-b-0'
-      }`}
-    >
-      <span>{label}</span>
-      <span className="text-right font-bold tabular-nums">{value}</span>
-    </div>
-  );
-}
-
-function SectionTitle({ icon, children }: { icon: string; children: ReactNode }) {
-  return (
-    <h3 className="mb-2 flex items-center gap-2.5 font-serif text-[19px] font-semibold text-gold-soft">
-      <Icon name={icon} className="size-6 text-gold" />
-      {children}
-    </h3>
-  );
-}
-
-function PriceCell({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
-  return (
-    <div className={`flex items-baseline justify-between gap-3 px-4 py-2.5 sm:block ${highlight ? 'bg-[#f0d48a]' : 'border-b border-black/10 sm:border-b-0 sm:border-r'}`}>
-      <dt className={`text-[13px] ${highlight ? 'font-bold' : ''}`}>{label}</dt>
-      <dd className={`font-bold tabular-nums ${highlight ? 'text-[22px] leading-tight' : 'text-[19px] leading-tight'}`}>{value}</dd>
-    </div>
-  );
-}
-
 function Notice({ icon, title, children, tone = 'gold' }: { icon: string; title: string; children: ReactNode; tone?: 'gold' | 'red' }) {
   return (
     <div className="flex h-full min-h-[380px] flex-col items-center justify-center px-6 py-10 text-center">
       <Icon name={icon} className={`mb-5 size-20 ${tone === 'red' ? 'text-[#e2574c]' : 'text-white/75'}`} />
       <h3 className="mb-2 font-serif text-2xl font-semibold text-white">{title}</h3>
       <div className="max-w-md text-[15px] text-white/75">{children}</div>
+    </div>
+  );
+}
+
+const STEPS: { icon: string; title: string; text: string }[] = [
+  { icon: 'pin', title: 'Choose a project', text: 'Pick the location / project you are interested in.' },
+  { icon: 'home', title: 'Pick the house and unit', text: 'Choose the house model, then an available block & lot.' },
+  { icon: 'card', title: 'Set how to pay', text: 'Choose the financing, the payment term and the years to pay.' },
+  { icon: 'calculator', title: 'Press Compute', text: 'Your Sample Computation Sheet appears here: price, downpayment schedule and monthly amortization.' },
+  { icon: 'copy', title: 'Copy or save it', text: 'Use Copy image or Save PNG, or right-click the sheet, to send it in Messenger.' },
+];
+
+/** Shown on the right until a computation is made. */
+function HowTo() {
+  return (
+    <div className="flex h-full flex-col justify-center px-2 py-4 sm:px-6">
+      <h3 className="font-serif text-[24px] font-semibold text-white">
+        How to use the <span className="text-gold">calculator</span>
+      </h3>
+      <ol className="mt-5 space-y-3">
+        {STEPS.map((s, i) => (
+          <li key={s.title} className="flex items-start gap-4 rounded-xl border border-white/12 bg-white/[0.03] px-4 py-3.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(180deg,#ffd77a,#f2b63c_55%,#c98a1a)] text-[15px] font-extrabold text-[#14100a]">{i + 1}</span>
+            <div>
+              <div className="flex items-center gap-2 text-[16px] font-bold text-white">
+                <Icon name={s.icon} className="size-[18px] text-gold" />
+                {s.title}
+              </div>
+              <p className="mt-0.5 text-[14px] leading-snug text-white/75">{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-4 text-[13px] text-white/60">
+        Looking for what to prepare? See the <a href="/requirements" className="font-semibold text-gold underline-offset-2 hover:underline">Requirements</a>.
+      </p>
     </div>
   );
 }
@@ -124,7 +128,8 @@ export function Calculator() {
   const [termId, setTermId] = useState('');
   const [years, setYears] = useState('');
   const [computed, setComputed] = useState(false);
-  const [reqTab, setReqTab] = useState<RequirementsTab>('initial');
+  const [png, setPng] = useState<Blob | null>(null);
+  const [share, setShare] = useState<{ kind: 'done' | 'fail'; text: string } | null>(null);
 
   useEffect(() => {
     const ctl = new AbortController();
@@ -200,8 +205,9 @@ export function Calculator() {
 
     const schedule = term.schedule(net, rf, beforeVat);
     const balance = net - schedule.total;
-    const amort = needsYears ? loan(financing, balance, net, Number(years)) : null;
-    return { unit, rf, tcp, discount, discountLabel: term.discount?.label ?? '', net, vat, beforeVat, schedule, balance, amort } as const;
+    // Every "years to pay" offered for this financing, so the sheet can show them side by side.
+    const loans = needsYears ? YEARS[financing].map((y) => ({ years: y, loan: loan(financing, balance, net, y)! })).filter((l) => l.loan) : [];
+    return { unit, rf, tcp, discount, discountLabel: term.discount?.label ?? '', net, vat, beforeVat, schedule, balance, loans } as const;
   }, [unit, financing, term, years, needsYears]);
 
   const reset = () => {
@@ -212,27 +218,17 @@ export function Calculator() {
     setTermId('');
     setYears('');
     setComputed(false);
-    setReqTab('initial');
   };
 
   const financingLabel = FINANCING.find((f) => f.id === financing)?.label ?? '';
   const isCash = financing === 'cash';
   const showResult = computed && complete && result;
 
-  // The menu highlights Calculator or Requirements depending on what the panel shows.
+  // Changing any choice after a computation goes back to the how-to until Compute is pressed again.
   useEffect(() => {
-    window.dispatchEvent(new Event('phirst:calc-view'));
-  }, [showResult]);
-
-  // The Requirements menu link brings the requirements back (selections are kept).
-  useEffect(() => {
-    const show = () => {
-      setComputed(false);
-      setReqTab('initial');
-    };
-    window.addEventListener(SHOW_REQUIREMENTS_EVENT, show);
-    return () => window.removeEventListener(SHOW_REQUIREMENTS_EVENT, show);
-  }, []);
+    setComputed(false);
+  }, [project, type, unitId, financing, termId, years]);
+  useEffect(() => setShare(null), [showResult]);
 
   // Inquire: Marielle's Messenger, with the unit and computation as the draft message
   // (Messenger keeps the draft for some accounts and ignores it for others).
@@ -252,20 +248,73 @@ export function Calculator() {
     ].filter((l, i, a) => l !== '' || i >= a.length - 3);
     return `${MESSENGER}?text=${encodeURIComponent([`Hi! I'd like to inquire about this unit:`, ...lines.filter((l) => l && !/:$/.test(l))].join('\n'))}`;
   };
-  // Carries the unit being viewed into the Book a Viewing form.
-  const viewing = unit
-    ? `/book-a-viewing?${new URLSearchParams({ project: projectLabel(unit.project), model: titleCase(unit.type), unit: [phaseLabel(unit), blockLot(unit.code)].filter(Boolean).join(' ') })}`
-    : '/book-a-viewing';
-
   const asOf = inventory.asOf
     ? new Date(`${inventory.asOf}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     : null;
+
+  const sheet: SheetData | null =
+    showResult && result.rf != null
+      ? {
+          project: projectLabel(result.unit.project),
+          phase: [result.unit.phase, result.unit.subPhase].join(''),
+          block: /^B0*(\d+)/i.exec(result.unit.code)?.[1] ?? '',
+          lot: /L0*(\d+)$/i.exec(result.unit.code)?.[1] ?? result.unit.code,
+          lotArea: result.unit.lotArea ?? null,
+          floorArea: result.unit.floorArea ?? null,
+          model: titleCase(result.unit.type),
+          turnover: result.unit.turnover ? displayTurnover(result.unit.turnover) : null,
+          picture: seriesImage(result.unit.type)?.src ?? null,
+          termLabel: term?.label ?? '',
+          financingLabel,
+          asOf,
+          tcp: result.tcp,
+          discount: result.discount,
+          discountLabel: result.discountLabel,
+          beforeVat: result.beforeVat,
+          vat: result.vat,
+          net: result.net,
+          rf: result.rf,
+          schedule: result.schedule,
+          isCash,
+          balance: result.balance,
+          loans: result.loans,
+          years: needsYears ? Number(years) : null,
+        }
+      : null;
+  const prepared = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const fileName = sheet ? `Sample Computation - ${sheet.project} - ${sheet.model} - Block ${sheet.block} Lot ${sheet.lot}.png` : 'Sample Computation.png';
+
+  const flash = (kind: 'done' | 'fail', text: string) => {
+    setShare({ kind, text });
+    window.setTimeout(() => setShare((cur) => (cur?.text === text ? null : cur)), kind === 'fail' ? 6000 : 3500);
+  };
+  const copyImage = async () => {
+    if (!png) return;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+      flash('done', 'Copied! Paste it with Ctrl+V.');
+    } catch {
+      flash('fail', "This browser can't copy pictures. Use Save PNG instead.");
+    }
+  };
+  const saveImage = () => {
+    if (!png) return;
+    const url = URL.createObjectURL(png);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    flash('done', 'Saved to Downloads.');
+  };
 
   return (
     <section id="calculator" aria-labelledby="calculator-title" className="relative isolate overflow-hidden px-4 py-12 sm:px-8 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:px-10 lg:pb-9 lg:pt-[88px]">
       <SectionSeam />
 
-      <div className="mx-auto grid w-full max-w-[1480px] items-stretch gap-6 lg:grid-cols-[minmax(410px,460px)_minmax(0,1fr)]">
+      <div className="mx-auto grid w-full max-w-[1480px] grid-cols-[minmax(0,1fr)] items-stretch gap-6 lg:grid-cols-[minmax(410px,460px)_minmax(0,1fr)]">
         {/* ---------- Inputs ---------- */}
         <div className="print-hide">
           <div className="mb-5 flex items-start gap-3.5">
@@ -365,15 +414,29 @@ export function Calculator() {
                 onClick={reset}
                 className="inline-flex h-12 flex-1 items-center justify-center gap-2.5 whitespace-nowrap rounded-lg border border-white/45 px-5 text-[15px] font-semibold text-white transition hover:border-gold hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
-                <Icon name="reset" /> Reset / Back to Requirements
+                <Icon name="reset" /> Reset
               </button>
             </div>
+            {sheet && (
+              <div className="border-t border-white/15 pt-4">
+                <div className="flex flex-wrap gap-3">
+                  <button type="button" onClick={copyImage} disabled={!png} className="inline-flex h-11 flex-1 items-center justify-center gap-2.5 whitespace-nowrap rounded-lg border border-gold/70 px-5 text-[15px] font-semibold text-gold transition hover:bg-gold hover:text-[#14100a] disabled:cursor-progress disabled:opacity-50">
+                    <Icon name="copy" /> {png ? 'Copy image' : 'Preparing…'}
+                  </button>
+                  <button type="button" onClick={saveImage} disabled={!png} className="inline-flex h-11 flex-1 items-center justify-center gap-2.5 whitespace-nowrap rounded-lg border border-white/45 px-5 text-[15px] font-semibold text-white transition hover:border-gold hover:text-gold disabled:cursor-progress disabled:opacity-50">
+                    <Icon name="download" /> Save PNG
+                  </button>
+                </div>
+                <p role="status" aria-live="polite" className={`mt-2 min-h-[1.25em] text-[13px] ${share?.kind === 'fail' ? 'text-[#fca5a5]' : share ? 'text-[#4ade80]' : 'text-white/55'}`}>
+                  {share?.text ?? 'You can also right-click the sheet to save or copy it, or tap it to open the full picture.'}
+                </p>
+              </div>
+            )}
           </form>
         </div>
 
-        {/* ---------- Result ---------- */}
-        <div id="calculator-result" data-view={showResult ? 'computation' : 'requirements'} className="print-area flex flex-col rounded-2xl border border-white/20 bg-[#0a1120]/90 p-5 backdrop-blur-sm" aria-live="polite">
-
+        {/* ---------- Result: how to use the calculator, then the Sample Computation Sheet ---------- */}
+        <div id="calculator-result" data-view={sheet ? 'computation' : 'howto'} className="flex min-w-0 flex-col rounded-2xl border border-white/20 bg-[#0a1120]/90 p-5 backdrop-blur-sm" aria-live="polite">
           {status === 'error' && (
             <Notice icon="nounit" title="Inventory is unavailable right now" tone="red">
               We could not load the list of available units. Please try again in a few minutes.
@@ -386,8 +449,7 @@ export function Calculator() {
             </Notice>
           )}
 
-          {/* Until a computation is made: the reservation requirements (also while units load) */}
-          {(status === 'loading' || (status === 'ready' && inventory.units.length > 0)) && !showResult && <RequirementsPanel tab={reqTab} onTab={setReqTab} />}
+          {(status === 'loading' || (status === 'ready' && inventory.units.length > 0)) && !showResult && <HowTo />}
 
           {status === 'ready' && showResult && result.rf == null && (
             <Notice icon="info" title="Please inquire for this unit">
@@ -400,157 +462,10 @@ export function Calculator() {
             </Notice>
           )}
 
-          {status === 'ready' && showResult && result.rf != null && (
-            <>
-              {/* Printed page only: washed-out logo behind the computation, and the site address */}
-              <div className="print-only print-watermark" aria-hidden="true">
-                <img src="/assets/img/ph-badge-512.png" alt="" />
-              </div>
-              <div className="print-only print-head">
-                <img src="/assets/img/ph-badge-512.png" alt="" />
-                <div>
-                  <div className="print-head-title">Sample Computation</div>
-                  <div className="print-head-sub">PHIRST.HOMES · Team M-BigTime, Accredited PHirst Sales Team</div>
-                </div>
-                <div className="print-head-date">
-                  Prepared {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-                </div>
-              </div>
-              <div className="print-only print-footer">
-                <ul>
-                  <li>Sample computation only. Prices and terms are subject to change without prior notice.</li>
-                  <li>Reservation fee is non-refundable and non-transferable.</li>
-                  <li>Monthly amortization is an estimate based on indicative interest rates.</li>
-                </ul>
-                <span>https://phirst.homes/calculator</span>
-              </div>
-              {/* Unit header */}
-              <div className="print-unit mb-4 grid gap-5 md:grid-cols-[auto_1fr_auto] md:items-center">
-                <div
-                  className={`print-hide relative overflow-hidden rounded-lg border border-white/15 bg-[#101b33] ${
-                    seriesImage(result.unit.type)?.shape === 'tall' ? 'h-[150px] w-[120px]' : 'h-[118px] w-[210px]'
-                  }`}
-                >
-                  {seriesImage(result.unit.type) ? (
-                    <img src={seriesImage(result.unit.type)!.src} alt={`${titleCase(result.unit.type)} at night`} className="absolute inset-0 h-full w-full object-cover" />
-                  ) : (
-                    <div className="grid h-full place-items-center text-white/40"><Icon name="home" className="size-12" /></div>
-                  )}
-                </div>
-                <div>
-                  <div className="text-[24px] font-bold leading-tight text-white">{projectLabel(result.unit.project)}</div>
-                  <div className="mt-0.5 text-[15px] text-white/85">
-                    {phaseLabel(result.unit) && <>{phaseLabel(result.unit)} <span className="mx-1.5 text-white/40">|</span></>}
-                    {blockLot(result.unit.code)}
-                  </div>
-                  <div className="mt-1.5 text-[24px] font-bold leading-tight text-white">{titleCase(result.unit.type)}</div>
-                  <div className="mt-0.5 text-[15px] text-white/85">
-                    {result.unit.lotArea != null && <>Lot Area: {result.unit.lotArea} sqm</>}
-                    {result.unit.lotArea != null && result.unit.floorArea != null && <span className="mx-1.5 text-white/40">|</span>}
-                    {result.unit.floorArea != null && <>Floor Area: {result.unit.floorArea} sqm</>}
-                  </div>
-                </div>
-                <div className="space-y-1.5 text-[15px] text-white md:border-l md:border-white/15 md:pl-6">
-                  {result.unit.terms && (
-                    <div className="mb-2.5 inline-block rounded-full bg-[linear-gradient(180deg,#ffd77a,#f2b63c)] px-4 py-1 text-sm font-bold text-[#14100a]">
-                      {termsLabel(result.unit.terms)}
-                    </div>
-                  )}
-                  {result.unit.turnover && <div className="flex items-center gap-2.5"><Icon name="calendar" className="size-[18px] text-gold" /> Est. Turnover: {displayTurnover(result.unit.turnover)}</div>}
-                  {result.unit.houseCon && <div className="flex items-center gap-2.5"><Icon name="tools" className="size-[18px] text-gold" /> Construction: {result.unit.houseCon}</div>}
-                  {asOf && <div className="pt-1.5 text-[13px] text-white/70">Inventory as of {asOf}</div>}
-                </div>
-              </div>
-
-              <div className="space-y-4 rounded-xl border border-white/15 p-4">
-                {/* Price Details: one full-width strip */}
-                <div>
-                  <SectionTitle icon="coins">Price Details</SectionTitle>
-                  <dl className="grid overflow-hidden rounded-lg bg-[#f7f4ec] text-[#16181d] sm:grid-flow-col sm:auto-cols-fr">
-                    <PriceCell label="Total Contract Price (TCP)" value={money(result.tcp)} />
-                    {result.discount > 0 && <PriceCell label={`Less: ${result.discountLabel}`} value={`− ${money(result.discount)}`} />}
-                    {result.vat > 0 && <PriceCell label="VAT (12%)" value={money(result.vat)} />}
-                    <PriceCell label="Net Contract Price" value={money(result.net)} highlight />
-                  </dl>
-                  {result.discount > 0 && (
-                    <p className="mt-1.5 text-[12px] text-white/60">
-                      Discount applies only if payment and requirements are completed within the stated period; otherwise it is subject to reassessment.
-                    </p>
-                  )}
-                </div>
-
-                {/* Downpayment | Balance & Monthly Amortization: two equal columns */}
-                <div className="print-cols grid gap-4 xl:grid-cols-2">
-                  <div className="flex flex-col">
-                    <SectionTitle icon="wallet">{isCash ? 'Payment Schedule' : 'Downpayment'}</SectionTitle>
-                    <div className="flex flex-1 flex-col overflow-hidden rounded-lg bg-[#f7f4ec] text-[#16181d]">
-                      {result.schedule.dpPct != null && <Row grow label={`Downpayment (${pct(result.schedule.dpPct)})`} value={money(result.schedule.total)} />}
-                      <Row grow label="Reservation Fee" value={<>{money(result.rf)} <span className="font-normal">(included)</span></>} />
-                      {result.schedule.spots.map((l) => <Row grow key={l.label} label={l.label} value={money(l.amount)} />)}
-                      {result.schedule.monthly && (
-                        <Row
-                          grow
-                          label={isCash ? 'Monthly Payment' : 'Monthly Downpayment'}
-                          value={<>{money(result.schedule.monthly.amount)} <span className="mx-0.5">×</span> {result.schedule.monthly.count} months</>}
-                          highlight
-                        />
-                      )}
-                      {result.schedule.last && <Row grow label={result.schedule.last.label} value={money(result.schedule.last.amount)} />}
-                      {result.schedule.extra.map((l) => <Row grow key={l.label} label={l.label} value={money(l.amount)} />)}
-                      <Row grow label={isCash ? 'Total Payment' : 'Total Downpayment'} value={money(result.schedule.total)} />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col">
-                    <SectionTitle icon="bank">Balance &amp; Monthly Amortization</SectionTitle>
-                    <div className="overflow-hidden rounded-lg bg-[#f7f4ec] text-[#16181d]">
-                      {result.amort ? (
-                        <>
-                          <Row label={`Balance / Loanable Amount (${pct(1 - (result.schedule.dpPct ?? 0))})`} value={money(result.balance)} />
-                          {result.amort.mri != null && (
-                            <>
-                              <Row label="Monthly Amortization" value={money(result.amort.amortization)} />
-                              <Row label="MRI / Fire Insurance" value={money(result.amort.mri)} />
-                            </>
-                          )}
-                          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 bg-[#f0d48a] px-3.5 py-2.5">
-                            <span className="pb-1 text-[15px] font-bold">Estimated Monthly Amortization</span>
-                            <span className="ml-auto text-[34px] font-extrabold leading-none tabular-nums">{money(result.amort.total)}</span>
-                          </div>
-                          <div className="px-3.5 py-1.5 text-[13px]">
-                            Interest Rate: {result.amort.rateNote} <span className="mx-1 text-black/35">|</span> Term: {years} Years
-                          </div>
-                        </>
-                      ) : (
-                        <div className="px-3.5 py-3 text-[15px]">Cash term: there is no loan amortization. Payments follow the schedule on the left.</div>
-                      )}
-                    </div>
-
-                    {/* Computation Summary: compact panel inside the amortization column */}
-                    <div className="mt-3 flex-1 rounded-lg border border-white/25 px-4 py-3 text-[14px] text-white">
-                      <h3 className="mb-1.5 flex items-center gap-2 font-serif text-[16px] font-semibold text-gold-soft"><Icon name="info" className="size-[18px]" /> Computation Summary</h3>
-                      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5">
-                        <dt className="text-white/65">Financing</dt><dd className="font-semibold">{financingLabel}</dd>
-                        <dt className="text-white/65">Payment Term</dt><dd className="font-semibold">{term?.label}</dd>
-                        <dt className="text-white/65">Years to Pay</dt><dd className="font-semibold">{needsYears ? `${years} Years` : 'Not applicable'}</dd>
-                      </dl>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="print-hide mt-4 grid gap-3 sm:grid-cols-3">
-                <a href={viewing} className="inline-flex h-12 items-center justify-center gap-2.5 rounded-lg bg-[linear-gradient(180deg,#ffd77a,#f2b63c_55%,#c98a1a)] px-5 text-[17px] font-bold text-[#14100a] shadow-lg shadow-black/40 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                  <Icon name="calendar" /> Book a Viewing
-                </a>
-                <a href={inquiry()} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2.5 rounded-lg border border-white/45 px-5 text-[15px] font-semibold text-white transition hover:border-gold hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
-                  <Icon name="chat" /> Inquire about this unit
-                </a>
-                <button type="button" onClick={() => window.print()} className="inline-flex h-12 items-center justify-center gap-2.5 rounded-lg border border-white/45 px-5 text-[15px] font-semibold text-white transition hover:border-gold hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
-                  <Icon name="print" /> Save / Print
-                </button>
-              </div>
-            </>
+          {sheet && (
+            <div className="flex flex-1 flex-col justify-center">
+              <ScaledSheet data={sheet} prepared={prepared} onPng={setPng} />
+            </div>
           )}
         </div>
       </div>
