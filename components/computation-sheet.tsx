@@ -53,6 +53,8 @@ export interface SheetData {
   model: string;
   turnover: string | null;
   picture: string | null;
+  /** Single detached houses: a portrait picture, so the whole house shows (not just the roof). */
+  pictureTall?: boolean;
   termLabel: string;
   financingLabel: string;
   asOf: string | null;
@@ -108,6 +110,8 @@ const CSS = `
 .cs-wrap{padding:28px 60px 0}
 .cs-unit{display:flex;align-items:stretch;border:1.5px solid #e4dccb;border-radius:14px;overflow:hidden;background:#fbf8f1;height:122px}
 .cs-pic{width:230px;height:100%;flex:none;object-fit:cover;background:#0b1334}
+.cs-unit.tall{height:150px}
+.cs-unit.tall .cs-pic{width:120px;object-position:center bottom}
 .cs-cell{flex:1;padding:0 18px;border-left:1px solid #e4dccb;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .cs-cell.wide{flex:1.7}
 .cs-lbl{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8a7a55}
@@ -184,7 +188,7 @@ export function ComputationSheet({ data: d, prepared, logo = LOGO, picture = d.p
       </div>
 
       <div className="cs-wrap">
-        <div className="cs-unit">
+        <div className={`cs-unit${d.pictureTall ? ' tall' : ''}`}>
           {picture && <img className="cs-pic" src={picture} alt="" />}
           <div className="cs-cell wide">
             <span className="cs-lbl">Project</span>
@@ -256,7 +260,7 @@ export function ComputationSheet({ data: d, prepared, logo = LOGO, picture = d.p
                 <div className="cs-h" style={{ marginTop: 24 }}>{d.financingLabel} Projected Monthly Amortization</div>
                 <div
                   className="cs-amort"
-                  style={{ gridTemplateColumns: `repeat(${many > 4 ? 3 : many}, minmax(0, 1fr))`, ['--cs-m' as string]: many === 4 ? '25px' : many > 3 ? '27px' : '30px' }}
+                  style={{ gridTemplateColumns: `repeat(${many > 4 ? 3 : many}, minmax(0, 1fr))`, ['--cs-m' as string]: many === 4 ? '23px' : many > 3 ? '27px' : '30px' }}
                 >
                   {d.loans.map(({ years, loan }) => (
                     <div key={years} className={years === d.years ? 'on' : ''}>

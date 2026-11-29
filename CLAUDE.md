@@ -114,8 +114,9 @@ The calculator branches (`claude/calculator-v2`, `claude/nice-mayer-0dw46o`) are
 - Sheet: unit strip (picture, project, Phase / Block / Lot each centred, areas, model, turnover),
   price details, balance, amortization for EVERY years-to-pay of the financing with the chosen one
   highlighted, and the downpayment schedule one month per line. No due dates (no rule for them yet).
-- Bank: a note "OFW / Seaman: bank loans are up to 15 years only, not 20 years" under Years to Pay and
-  on the sheet (owner, 29 Nov 2026).
+- Bank: a note "OFW / Seaman: bank loans are up to 15 years only, not 20 years" on the sheet only
+  (not under Years to Pay: the owner found it redundant there, 29 Nov 2026).
+- Single detached houses (tall pictures) get a portrait picture in the sheet, so the whole house shows.
 - Turnover shown = inventory date + 3 months. A house picture per model in the sheet.
 
 ## 7. Starting a new chat
