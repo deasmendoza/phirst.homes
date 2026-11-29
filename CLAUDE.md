@@ -20,12 +20,23 @@ everyone on the same, newest code and keep Netlify untouched until she asks.
 
 ## 2. Do not trigger Netlify
 
-Netlify credits are limited. Until the owner says otherwise:
+Netlify credits are limited (a production deploy costs about 15). Until the owner says otherwise:
 
-- Do not open pull requests, and do not push to `claude/stoic-pascal-n74t5s` (production)
-  or to any branch that has an open pull request (those start Netlify builds).
-- Put `[skip netlify]` in every commit message as a safeguard.
+- Since 30 Nov 2026 the site is on a NEW Netlify account (project `phirst-homes`,
+  phirst-homes.netlify.app) whose **production branch is `claude/latest`**. So every push to
+  `claude/latest` WITHOUT `[skip netlify]` is a live deploy. Always put `[skip netlify]` in every
+  commit message; leave it out only when the owner asks for a release.
+- `claude/stoic-pascal-n74t5s` was the old production branch (old account, out of credits). Do not
+  push to it, do not open pull requests, and do not push to any branch with an open pull request.
 - The owner will ask when she wants a preview or a release.
+- Netlify's new dashboard (Nov 2026) moved things: Manage > Build and deploy (tabs Overview, Files,
+  Deploys, Build settings, Repository, Hooks, Plugins). The production branch is under
+  `app.netlify.com/projects/phirst-homes/configuration/deploys` ("Versions and previews" >
+  Production branch > Change). Who can see the site: `configuration/general#visitor-access`
+  (it was "Private · only you" at first; it must be public before the domain moves).
+  Environment variables to copy to any new account: `PHIRST_SESSION_SECRET`,
+  `PHIRST_PASSWORD_<USERNAME>` for each user, and if set `PHIRST_USERS`, `INVENTORY_SHEET_ID`,
+  `INVENTORY_GEOS`. Never paste their values in a chat.
 
 ## 3. Before you push
 
