@@ -5,7 +5,18 @@
 // Default team. To change it without touching code, set PHIRST_USERS in Netlify:
 //   PHIRST_USERS = username:role:Display Name, username:role:Display Name, ...
 // roles: superadmin | admin | agent.  Up to 10 people.
-const DEFAULT_USERS = "admin:superadmin:Andrea,manager:admin:Marielle,agent:agent:Mike";
+// The team of 30 Nov 2026 (owner): 9 people. Each needs PHIRST_PASSWORD_<USERNAME> in Netlify.
+const DEFAULT_USERS = [
+  "andrea:superadmin:Andrea",
+  "marielle:admin:Marielle",
+  "ana:agent:Ana",
+  "marlon:agent:Marlon",
+  "meanne:agent:Meanne",
+  "mike:agent:Mike",
+  "michelle:agent:Michelle",
+  "rachelle:agent:Rachelle",
+  "sarah:agent:Sarah",
+].join(",");
 export const MAX_USERS = 10;
 
 // What each role may do. Agents see only the dashboard for now: add permissions here when they are ready.

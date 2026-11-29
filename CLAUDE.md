@@ -93,7 +93,9 @@ do not make them up.
   be added to `isKnown` in `src/App.tsx`, or it shows the 404.
 - `/admin`: private admin, loaded only on that address (`components/admin/`): dashboard,
   applications, Tripping Requests (bookings). Roles in `netlify/lib/config.mjs`
-  (superadmin / admin / agent). Passwords are never in the code (Netlify settings, made with
+  (superadmin / admin / agent). Team since 30 Nov 2026: andrea (superadmin), marielle (admin), and
+  agents ana, marlon, meanne, mike, michelle, rachelle, sarah; each signs in with that username and
+  needs `PHIRST_PASSWORD_<USERNAME>` in Netlify. Passwords are never in the code (Netlify settings, made with
   `tools/phirst-password-tool.html`). Try it locally with `npm run build` then
   `node tools/admin-dev-server.mjs` (made-up data only). Its background is the website's own
   (`AuroraBackground`), not the hero picture.

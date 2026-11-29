@@ -12,11 +12,11 @@ export type View = 'dashboard' | 'applications' | 'bookings';
 
 interface Item { id: string; label: string; short: string; icon: IconName; view?: View; allowed: boolean }
 
-const ROLE_LABEL: Record<string, string> = { admin: 'Admin', manager: 'Manager', agent: 'Agent' };
-export const roleLabel = (u: AdminUser) => ROLE_LABEL[u.id] ?? (u.role === 'agent' ? 'Agent' : 'Admin');
+const ROLE_LABEL: Record<AdminUser['role'], string> = { superadmin: 'Admin', admin: 'Manager', agent: 'Agent' };
+export const roleLabel = (u: AdminUser) => ROLE_LABEL[u.role] ?? 'Agent';
 
-/** "Welcome, Marielle" for the manager, "Welcome, Andrea" for the admin, "Welcome, Agent" for every agent (for now). */
-export const welcomeName = (u: AdminUser) => (u.id === 'agent' || u.role === 'agent' ? 'Agent' : u.name);
+/** "Welcome, Andrea", "Welcome, Marielle", "Welcome, Ana": everyone by their own name. */
+export const welcomeName = (u: AdminUser) => u.name;
 
 
 export function AdminShell({ user, view, onNavigate, onSignOut, space, children }: { user: AdminUser; view: View; onNavigate: (v: View) => void; onSignOut: () => void; space: string; children: ReactNode }) {
