@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { SectionSeam } from '@/components/ui/section-seam';
 
@@ -309,16 +309,26 @@ export function Requirements() {
   const [open, setOpen] = useState<number | null>(null);
   const detailRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const t = { duration: reduce ? 0 : 0.45, ease: EASE };
+  // Phones get no animation, only the scrolling box (owner, 29 Nov 2026).
+  const [desktop, setDesktop] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setDesktop(mq.matches);
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+  const still = reduce || !desktop;
+  const t = { duration: still ? 0 : 0.45, ease: EASE };
+  const slide = (x: number) => (still ? {} : { initial: { opacity: 0, x }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x } });
 
   const pick = (i: number) => {
     setOpen(i);
     // On a phone the detail opens under the list: bring it into view.
-    if (window.matchMedia('(max-width: 1023px)').matches) setTimeout(() => detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    if (!desktop) setTimeout(() => detailRef.current?.scrollIntoView({ block: 'start' }), 30);
   };
 
   const nextBox = (
-    <motion.div key="next" layout="position" layoutId="next-box" transition={t} className={`${BOX} lg:h-[560px] lg:overflow-y-auto`}>
+    <motion.div key="next" layout={still ? false : 'position'} layoutId={still ? undefined : 'next-box'} transition={t} className={`${BOX} lg:h-[560px] lg:overflow-y-auto`}>
       <BoxTitle icon="doc" title={<>Next <span className="text-[#e7cf9b]">Requirements</span></>} sub="Tap a group to see the documents it needs." />
       <NextList active={open} onPick={pick} />
     </motion.div>
@@ -340,10 +350,8 @@ export function Requirements() {
               {open == null ? (
                 <motion.div
                   key="initial"
-                  layout="position"
-                  initial={{ opacity: 0, x: -40 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -40 }}
+                  layout={still ? false : 'position'}
+                  {...slide(-40)}
                   transition={t}
                   className={`${BOX} flex flex-col lg:h-[560px]`}
                 >
@@ -359,19 +367,15 @@ export function Requirements() {
                 <motion.div
                   key="detail"
                   ref={detailRef}
-                  initial={{ opacity: 0, x: 40 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 40 }}
+                  {...slide(40)}
                   transition={t}
                   className={`${BOX} flex max-h-[75vh] scroll-mt-20 flex-col lg:h-[560px] lg:max-h-none`}
                 >
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={open}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -12 }}
-                      transition={{ duration: reduce ? 0 : 0.25 }}
+                      {...(still ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -12 } })}
+                      transition={{ duration: still ? 0 : 0.25 }}
                       className="flex min-h-0 flex-1 flex-col"
                     >
                       <Detail index={open} onClose={() => setOpen(null)} />

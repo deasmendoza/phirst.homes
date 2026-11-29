@@ -52,7 +52,7 @@ Hero (`components/hero-scroll.tsx`, desktop only; `src/hero-config.ts` switches 
 `lib/ph-map.ts`) -> Calculator (`calculator.tsx`, sheet in `computation-sheet.tsx`) -> Requirements
 (`requirements-panel.tsx`, its own section titled "Your Home Starts Here": Initial and Next Requirements
 side by side; picking a Next group slides the list to the left and opens that group on the right,
-scrolling inside its box) -> Book a Viewing
+scrolling inside its box; on phones there is no animation, only the scrolling box) -> Book a Viewing
 (`book-viewing.tsx`) -> Careers (`careers.tsx`) -> Footer (`site-footer.tsx`). Menu: `site-nav.tsx`
 (desktop), `mobile-header.tsx` (phones; below 1024px there is no hero). Shared look: `components/ui/`.
 
