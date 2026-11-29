@@ -17,8 +17,8 @@ export interface LocationGroup {
 
 // Addresses (checked Nov 2026) come from phirstparkhomes.com project pages where one exists,
 // otherwise from listings and news reports. Expansions and sister projects with no page of their
-// own use the barangay of the main project they sit beside. Iloilo and Sights Digos: no public
-// address found yet, so only the place is shown.
+// own use the barangay of the main project they sit beside. Iloilo: given by the owner (Nov 2026).
+// Sights Digos: no public address found yet, so only the place is shown.
 export const LOCATIONS: LocationGroup[] = [
   {
     id: 'cavite',
@@ -115,7 +115,7 @@ export const LOCATIONS: LocationGroup[] = [
     ],
     developments: [
       { name: 'Bacolod', address: 'Circumferential Road, Brgy. Estefania, Bacolod City, Negros Occidental', island: 'visayas' },
-      { name: 'Iloilo', address: 'Iloilo', island: 'visayas' },
+      { name: 'Iloilo', address: 'Brgy. San Jose, San Miguel, Iloilo', island: 'visayas' },
       { name: 'Gensan', address: 'Sarangani–Davao del Sur Coastal Road, Brgy. Baluan, General Santos City, South Cotabato', island: 'mindanao' },
       { name: 'Sights Digos', address: 'Digos City, Davao del Sur', island: 'mindanao' },
     ],
