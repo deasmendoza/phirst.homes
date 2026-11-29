@@ -9,6 +9,39 @@ import type { Line, Loan, Schedule } from '@/lib/compute';
 
 export const SHEET_W = 1754;
 export const SHEET_H = 1240;
+const LOGO = '/assets/img/ph-badge-512.png';
+
+// The pictures on the sheet are handed to it as data (PNG / JPEG), already decoded. Without this
+// some browsers take the PNG before the pictures are in and leave blank boxes (owner, 29 Nov 2026).
+const inlined = new Map<string, Promise<string>>();
+function inline(src: string, type: 'image/png' | 'image/jpeg'): Promise<string> {
+  let p = inlined.get(src);
+  if (!p) {
+    p = new Promise<string>((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth;
+          c.height = img.naturalHeight;
+          const ctx = c.getContext('2d')!;
+          if (type === 'image/jpeg') {
+            ctx.fillStyle = '#0b1334';
+            ctx.fillRect(0, 0, c.width, c.height);
+          }
+          ctx.drawImage(img, 0, 0);
+          resolve(c.toDataURL(type, 0.9));
+        } catch {
+          resolve(src);
+        }
+      };
+      img.onerror = () => resolve(src);
+      img.src = src;
+    });
+    inlined.set(src, p);
+  }
+  return p;
+}
 
 export interface SheetData {
   project: string;
@@ -74,7 +107,7 @@ const CSS = `
 .cs-tag{display:inline-block;background:#f2b63c;color:#14100a;font-weight:800;border-radius:999px;padding:6px 18px;font-size:16px;margin-bottom:6px}
 .cs-wrap{padding:28px 60px 0}
 .cs-unit{display:flex;align-items:stretch;border:1.5px solid #e4dccb;border-radius:14px;overflow:hidden;background:#fbf8f1;height:122px}
-.cs-pic{width:230px;flex:none;background:#0b1334 center/cover no-repeat}
+.cs-pic{width:230px;height:100%;flex:none;object-fit:cover;background:#0b1334}
 .cs-cell{flex:1;padding:0 18px;border-left:1px solid #e4dccb;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .cs-cell.wide{flex:1.7}
 .cs-lbl{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8a7a55}
@@ -119,7 +152,7 @@ function Row({ className = '', children, value }: { className?: string; children
 }
 
 /** The page itself, at full size. */
-export function ComputationSheet({ data: d, prepared }: { data: SheetData; prepared: string }) {
+export function ComputationSheet({ data: d, prepared, logo = LOGO, picture = d.picture }: { data: SheetData; prepared: string; logo?: string; picture?: string | null }) {
   const rows = payments(d);
   const s = d.schedule;
   const many = d.loans.length;
@@ -128,9 +161,9 @@ export function ComputationSheet({ data: d, prepared }: { data: SheetData; prepa
   return (
     <div className="cs" style={{ ['--cs-pad' as string]: `${pad}px` }}>
       <style>{CSS}</style>
-      <img className="cs-wm" src="/assets/img/ph-badge-512.png" alt="" />
+      <img className="cs-wm" src={logo} alt="" />
       <div className="cs-head">
-        <img src="/assets/img/ph-badge-512.png" alt="" />
+        <img src={logo} alt="" />
         <div>
           <div className="cs-title">Sample Computation Sheet</div>
           <div className="cs-sub">PHIRST.HOMES · TEAM M-BIGTIME · ACCREDITED PHIRST SALES TEAM</div>
@@ -152,7 +185,7 @@ export function ComputationSheet({ data: d, prepared }: { data: SheetData; prepa
 
       <div className="cs-wrap">
         <div className="cs-unit">
-          {d.picture && <div className="cs-pic" style={{ backgroundImage: `url("${d.picture}")` }} />}
+          {picture && <img className="cs-pic" src={picture} alt="" />}
           <div className="cs-cell wide">
             <span className="cs-lbl">Project</span>
             <span className="cs-val">{d.project}</span>
@@ -337,19 +370,39 @@ export function ScaledSheet({ data, prepared, onPng }: { data: SheetData; prepar
     return () => ro.disconnect();
   }, []);
 
+  // The logo and the house picture as data, ready before the PNG is taken.
+  const [assets, setAssets] = useState<{ for: string | null; logo: string; picture: string | null } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([inline(LOGO, 'image/png'), data.picture ? inline(data.picture, 'image/jpeg') : Promise.resolve(null)]).then(([logo, picture]) => {
+      if (!cancelled) setAssets({ for: data.picture, logo, picture });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [data.picture]);
+  const ready = assets != null && assets.for === data.picture;
+
   // A new picture whenever the computation changes (after fonts and images have loaded).
-  const key = JSON.stringify(data) + prepared;
+  const key = JSON.stringify(data) + prepared + (ready ? '1' : '0');
   useEffect(() => {
     let cancelled = false;
     let made: string | null = null;
     onPng(null);
     setUrl(null);
+    if (!ready) return;
     const run = async () => {
       await document.fonts.ready;
+      const node = page.current?.firstElementChild as HTMLElement | null | undefined;
+      if (!node) return;
+      await Promise.all([...node.querySelectorAll('img')].map((i) => i.decode().catch(() => undefined)));
       await new Promise((r) => setTimeout(r, 150));
-      if (cancelled || !page.current) return;
+      if (cancelled) return;
       try {
-        const blob = await sheetPng(page.current.firstElementChild as HTMLElement);
+        // The first pass warms the browser up (some only draw the pictures on the second one).
+        await sheetPng(node);
+        if (cancelled) return;
+        const blob = await sheetPng(node);
         if (cancelled || !blob) return;
         made = URL.createObjectURL(blob);
         setUrl(made);
@@ -369,7 +422,7 @@ export function ScaledSheet({ data, prepared, onPng }: { data: SheetData; prepar
   return (
     <div ref={box} className="relative w-full overflow-hidden rounded-lg shadow-2xl shadow-black/50" style={{ height: SHEET_H * scale }}>
       <div ref={page} style={{ position: 'absolute', left: 0, top: 0, width: SHEET_W, height: SHEET_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-        <ComputationSheet data={data} prepared={prepared} />
+        <ComputationSheet data={data} prepared={prepared} logo={ready ? assets.logo : LOGO} picture={ready ? assets.picture : data.picture} />
       </div>
       {url && (
         <a href={url} target="_blank" rel="noopener noreferrer" className="absolute inset-0 block" title="Open the full-size picture" aria-label="Open the sample computation as a picture">
