@@ -50,7 +50,7 @@ Hero (`components/hero-scroll.tsx`, desktop only; `src/hero-config.ts` switches 
 `hero.tsx`, or add `?hero=original`) -> House Models (`house-models.tsx`, data in
 `lib/house-models.ts`, `lib/house-photos.ts`) -> Locations (`locations.tsx`, `lib/locations.ts`,
 `lib/ph-map.ts`) -> Calculator (`calculator.tsx`, sheet in `computation-sheet.tsx`) -> Requirements
-(`requirements-panel.tsx`, its own centred section) -> Book a Viewing
+(`requirements-panel.tsx`, its own section: Initial and Next Requirements side by side) -> Book a Viewing
 (`book-viewing.tsx`) -> Careers (`careers.tsx`) -> Footer (`site-footer.tsx`). Menu: `site-nav.tsx`
 (desktop), `mobile-header.tsx` (phones; below 1024px there is no hero). Shared look: `components/ui/`.
 
@@ -75,7 +75,8 @@ changes the address. A new house id also needs its redirect in `netlify.toml` an
   applications, Tripping Requests (bookings). Roles in `netlify/lib/config.mjs`
   (superadmin / admin / agent). Passwords are never in the code (Netlify settings, made with
   `tools/phirst-password-tool.html`). Try it locally with `npm run build` then
-  `node tools/admin-dev-server.mjs` (made-up data only).
+  `node tools/admin-dev-server.mjs` (made-up data only). Its background is the website's own
+  (`AuroraBackground`), not the hero picture.
 - Old static pages still in `public/` (about, privacy-policy, thank-you, contact, house-models/*).
 
 **Serverless** (`netlify/functions/`): `inventory`, `bookings`, `applications`,
@@ -104,7 +105,7 @@ The calculator branches (`claude/calculator-v2`, `claude/nice-mayer-0dw46o`) are
 - Inputs: Location/Project, House Model, Block & Lot (Memo Terms grouped by TCP first, RSBS last),
   Financing, Payment Term, Years to Pay. No RSBS restriction on terms (RSBS is only a tag).
 - Heading: "Sample Computation". Menu: Calculator (`/calculator`); Requirements (`/requirements`) is a
-  separate section below it (Initial / Next Requirements tabs).
+  separate section below it (Initial and Next Requirements side by side, no tabs).
 - Left: the inputs, then Compute and Reset; after a computation, Copy image and Save PNG.
 - Right: "How to use the calculator" until Compute; then the Sample Computation Sheet (landscape A4,
   1754x1240, design approved by the owner on 29 Nov 2026). It is turned into a PNG (`html-to-image`)
@@ -113,6 +114,8 @@ The calculator branches (`claude/calculator-v2`, `claude/nice-mayer-0dw46o`) are
 - Sheet: unit strip (picture, project, Phase / Block / Lot each centred, areas, model, turnover),
   price details, balance, amortization for EVERY years-to-pay of the financing with the chosen one
   highlighted, and the downpayment schedule one month per line. No due dates (no rule for them yet).
+- Bank: a note "OFW / Seaman: bank loans are up to 15 years only, not 20 years" under Years to Pay and
+  on the sheet (owner, 29 Nov 2026).
 - Turnover shown = inventory date + 3 months. A house picture per model in the sheet.
 
 ## 7. Starting a new chat

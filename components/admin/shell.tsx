@@ -3,9 +3,10 @@ import '@fontsource-variable/manrope';
 import '@/components/admin/glass.css';
 import type { AdminUser } from '@/components/admin/api';
 import { Icon, type IconName } from '@/components/admin/ui';
+import { AuroraBackground } from '@/components/ui/aurora-background';
 
 // The frame of every admin page, in the glass look: a floating top bar, a dock menu (left side on a computer,
-// along the bottom on a phone) and the page inside a frosted panel over a photo of the community.
+// along the bottom on a phone) and the page inside a frosted panel over the website's background.
 
 export type View = 'dashboard' | 'applications' | 'bookings';
 
@@ -17,7 +18,6 @@ export const roleLabel = (u: AdminUser) => ROLE_LABEL[u.id] ?? (u.role === 'agen
 /** "Welcome, Marielle" for the manager, "Welcome, Andrea" for the admin, "Welcome, Agent" for every agent (for now). */
 export const welcomeName = (u: AdminUser) => (u.id === 'agent' || u.role === 'agent' ? 'Agent' : u.name);
 
-const BACKGROUND = '/assets/img/hero/sales-pavilion-night.webp';
 
 export function AdminShell({ user, view, onNavigate, onSignOut, space, children }: { user: AdminUser; view: View; onNavigate: (v: View) => void; onSignOut: () => void; space: string; children: ReactNode }) {
   const p = user.permissions;
@@ -59,7 +59,8 @@ export function AdminShell({ user, view, onNavigate, onSignOut, space, children 
 
   return (
     <div className="gd-app" data-theme="dark">
-      <img className="gd-background" src={BACKGROUND} alt="" aria-hidden="true" fetchPriority="high" />
+      {/* The website's own night-and-gold background (owner, 29 Nov 2026), not the hero picture */}
+      <AuroraBackground className="gd-background" />
       <div className="gd-surround">
         <header className="gd-top">
           <div className="gd-brand">

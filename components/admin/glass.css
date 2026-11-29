@@ -52,13 +52,7 @@
 .gd-app svg { flex: none; }
 .gd-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.gd-background, .gd-app::before { position: fixed; z-index: -2; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
-.gd-background { object-fit: cover; object-position: center 60%; filter: sepia(.15) saturate(.75) brightness(.55); }
-.gd-app::before {
-  content: ""; z-index: -1;
-  background: linear-gradient(116deg, rgb(73 48 37 / 35%), transparent 43%, rgb(162 101 63 / 24%) 76%, transparent 100%),
-    linear-gradient(0deg, rgb(53 33 25 / 34%), transparent 58%);
-}
+.gd-app .gd-background { position: fixed; z-index: -2; inset: 0; pointer-events: none; }
 
 .gd-surround { inline-size: min(calc(100% - 100px), 1380px); margin-inline: auto; padding-block: 24px 8px; }
 .gd-top, .gd-dock {

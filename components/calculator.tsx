@@ -400,6 +400,14 @@ export function Calculator() {
                 onChange={setYears}
               />
             </Field>
+            {financing === 'bank' && (
+              <p className="flex items-start gap-2 rounded-lg border border-gold/50 bg-gold/10 px-3 py-2 text-[13px] leading-snug text-white/90 sm:ml-[184px]">
+                <Icon name="info" className="mt-px size-4 text-gold" />
+                <span>
+                  <b className="text-gold">OFW / Seaman:</b> bank loans are up to <b>15 years</b> only, not 20 years.
+                </span>
+              </p>
+            )}
 
             <div className="flex flex-wrap gap-3 pt-3">
               <button

@@ -223,7 +223,7 @@ export function ComputationSheet({ data: d, prepared }: { data: SheetData; prepa
                 <div className="cs-h" style={{ marginTop: 24 }}>{d.financingLabel} Projected Monthly Amortization</div>
                 <div
                   className="cs-amort"
-                  style={{ gridTemplateColumns: `repeat(${many > 3 ? 3 : many}, minmax(0, 1fr))`, ['--cs-m' as string]: many > 3 ? '27px' : '30px' }}
+                  style={{ gridTemplateColumns: `repeat(${many > 4 ? 3 : many}, minmax(0, 1fr))`, ['--cs-m' as string]: many === 4 ? '25px' : many > 3 ? '27px' : '30px' }}
                 >
                   {d.loans.map(({ years, loan }) => (
                     <div key={years} className={years === d.years ? 'on' : ''}>
@@ -236,6 +236,11 @@ export function ComputationSheet({ data: d, prepared }: { data: SheetData; prepa
                 <p className="cs-note cs-grey">
                   Interest rate: {d.loans.map((l) => l.loan.rateNote).filter((n, i, a) => a.indexOf(n) === i).join(' / ')}. Highlighted: the years to pay chosen.
                 </p>
+                {d.financingLabel === 'Bank' && (
+                  <p className="cs-note" style={{ fontSize: 15, fontWeight: 700 }}>
+                    OFW / Seaman: bank loans are up to 15 years only, not 20 years.
+                  </p>
+                )}
               </>
             )}
             {d.isCash && <p className="cs-note cs-grey" style={{ marginTop: 24, fontSize: 16 }}>Cash term: there is no loan amortization. Payments follow the schedule on the right.</p>}

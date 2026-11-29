@@ -4,11 +4,6 @@ import { SectionSeam } from '@/components/ui/section-seam';
 // Reservation requirements: their own section (/requirements), centred under the calculator.
 // Content supplied by the owner (November 2026).
 
-export type RequirementsTab = 'initial' | 'next';
-
-// Muted gold, matching the rest of the site (not a bright yellow).
-const TAB_ACTIVE = 'bg-[linear-gradient(180deg,#f1dcaa,#e0bf78_55%,#c39a4a)] text-[#14100a] border-transparent';
-
 const PATHS: Record<string, ReactNode> = {
   clipboard: <><rect x="5" y="4.5" width="14" height="16.5" rx="2" /><path d="M9 4.5V3.8A1.3 1.3 0 0 1 10.3 2.5h3.4A1.3 1.3 0 0 1 15 3.8v.7M8.5 10.5l1.2 1.2 2.3-2.4M8.5 15.5l1.2 1.2 2.3-2.4M14 11h2.5M14 16h2.5" /></>,
   doc: <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" /><path d="M14 3v5h5M9 12.5h6M9 16h6" /></>,
@@ -176,52 +171,54 @@ const INITIAL: { icon: string; title: string; text: string }[] = [
   { icon: 'form', title: 'Holding Information', text: 'Complete the required Holding Information form.' },
 ];
 
+const Reminder = () => (
+  <div className="flex items-start gap-4 rounded-xl border border-[#e0bf78]/60 bg-[#e0bf78]/[0.07] px-5 py-3.5">
+    <Glyph name="calendar" className="mt-0.5 size-8 text-[#e0bf78]" />
+    <p className="text-[14px] leading-relaxed text-white/85">
+      <span className="font-bold text-[#e7cf9b]">Important Reminder:</span> Submit the complete reservation requirements within <Gold>20 calendar days</Gold>{' '}
+      after payment of the Reservation Fee to avoid penalties or cancellation without further notice.
+    </p>
+  </div>
+);
+
+function BoxTitle({ icon, title, sub }: { icon: string; title: ReactNode; sub: string }) {
+  return (
+    <div className="mb-4 flex items-center gap-4 border-b border-[#e0bf78]/30 pb-4">
+      <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(180deg,#f1dcaa,#e0bf78_55%,#c39a4a)] text-[#14100a]">
+        <Glyph name={icon} className="size-8" />
+      </span>
+      <div>
+        <h3 className="font-serif text-[clamp(22px,1.8vw,28px)] font-semibold leading-tight text-white">{title}</h3>
+        <p className="text-[14px] text-white/75">{sub}</p>
+      </div>
+    </div>
+  );
+}
+
 function Initial() {
   return (
-    <div className="flex flex-1 flex-col justify-evenly gap-6">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-8">
-        <div className="lg:border-r lg:border-white/15 lg:pr-8">
-          <Glyph name="clipboard" className="size-14 text-[#e0bf78]" />
-          <h3 className="mt-3 font-serif text-[clamp(24px,2vw,32px)] font-semibold leading-tight text-white">
-            Initial Requirements <span className="block text-[#e7cf9b]">for Reservation</span>
-          </h3>
-          <p className="mt-2 text-[15px] text-white/80">What you need to prepare to hold and reserve your PHirst home.</p>
-        </div>
-        <ol className="divide-y divide-white/12">
-          {INITIAL.map((r, i) => (
-            <li key={r.title} className="flex items-start gap-4 py-3.5 first:pt-0 last:pb-0">
-              <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-[#e0bf78]/45 bg-[#e0bf78]/10 text-[#e7cf9b]">
-                <Glyph name={r.icon} />
-              </span>
-              <div>
-                <h4 className="text-[18px] font-bold leading-snug text-white">
-                  {i + 1}. {r.title}
-                </h4>
-                <p className="text-[14px] text-white/80">{r.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <div className="grid gap-4 rounded-xl border border-[#e0bf78]/60 bg-[#0a1120]/80 px-5 py-4 sm:grid-cols-[auto_1fr] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-        <div className="flex items-center gap-4 sm:border-white/15 lg:border-r lg:pr-6">
-          <Glyph name="clock" className="size-11 text-[#e0bf78]" />
-          <div>
-            <div className="text-[16px] font-bold text-[#e7cf9b]">Holding Stage</div>
-            <div className="text-[14px] text-white/80">Secure your chosen unit for</div>
-            <div className="text-[28px] font-extrabold leading-tight text-[#e7cf9b]">48 Hours</div>
-          </div>
-        </div>
-        <div className="flex items-start gap-4">
-          <Glyph name="calendar" className="mt-0.5 size-10 text-[#e0bf78]" />
-          <div>
-            <div className="text-[16px] font-bold text-[#e7cf9b]">Important Reminder</div>
-            <p className="text-[14px] leading-relaxed text-white/85">
-              Submit the complete reservation requirements within <Gold>20 calendar days</Gold> after payment of the Reservation Fee to avoid penalties or
-              cancellation without further notice.
-            </p>
-          </div>
+    <div className="flex flex-1 flex-col gap-5">
+      <ol className="divide-y divide-white/12">
+        {INITIAL.map((r, i) => (
+          <li key={r.title} className="flex items-start gap-4 py-3.5 first:pt-0 last:pb-0">
+            <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-[#e0bf78]/45 bg-[#e0bf78]/10 text-[#e7cf9b]">
+              <Glyph name={r.icon} />
+            </span>
+            <div>
+              <h4 className="text-[18px] font-bold leading-snug text-white">
+                {i + 1}. {r.title}
+              </h4>
+              <p className="text-[14px] text-white/80">{r.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-auto flex items-center gap-4 rounded-xl border border-[#e0bf78]/60 bg-[#0a1120]/80 px-5 py-4">
+        <Glyph name="clock" className="size-11 text-[#e0bf78]" />
+        <div>
+          <div className="text-[16px] font-bold text-[#e7cf9b]">Holding Stage</div>
+          <div className="text-[14px] text-white/80">Secure your chosen unit for</div>
+          <div className="text-[28px] font-extrabold leading-tight text-[#e7cf9b]">48 Hours</div>
         </div>
       </div>
     </div>
@@ -232,116 +229,69 @@ function Next() {
   const [open, setOpen] = useState<number | null>(null);
   const id = useId();
   return (
-    <div className="flex flex-1 flex-col lg:min-h-0">
-      {/* On desktop the list scrolls inside the panel, so opening a section never changes the panel's size */}
-      <div className="mb-4 space-y-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1 lg:[scrollbar-color:rgba(224,191,120,0.55)_transparent] lg:[scrollbar-width:thin]">
-        {SECTIONS.map((s, i) => {
-          const isOpen = open === i;
-          return (
-            <div key={s.title} className={`rounded-xl border bg-[#0a1120]/80 transition-colors ${isOpen ? 'border-[#e0bf78]/70' : 'border-white/20'}`}>
-              <h4>
-                <button
-                  type="button"
-                  id={`${id}-h${i}`}
-                  aria-expanded={isOpen}
-                  aria-controls={`${id}-p${i}`}
-                  onClick={() => setOpen(isOpen ? null : i)}
-                  className="flex w-full items-center gap-4 rounded-xl px-4 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e7cf9b]"
-                >
-                  <Glyph name={s.icon} className="size-7 text-[#e0bf78]" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[16px] font-bold leading-snug text-white">
-                      {i + 1}. {s.title}
-                    </span>
-                    <span className="block text-[13px] leading-snug text-white/70">{s.summary}</span>
+    <div className="space-y-2">
+      {SECTIONS.map((s, i) => {
+        const isOpen = open === i;
+        return (
+          <div key={s.title} className={`rounded-xl border bg-[#0a1120]/80 transition-colors ${isOpen ? 'border-[#e0bf78]/70' : 'border-white/20'}`}>
+            <h4>
+              <button
+                type="button"
+                id={`${id}-h${i}`}
+                aria-expanded={isOpen}
+                aria-controls={`${id}-p${i}`}
+                onClick={() => setOpen(isOpen ? null : i)}
+                className="flex w-full items-center gap-4 rounded-xl px-4 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e7cf9b]"
+              >
+                <Glyph name={s.icon} className="size-7 text-[#e0bf78]" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[16px] font-bold leading-snug text-white">
+                    {i + 1}. {s.title}
                   </span>
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" className={`size-4 shrink-0 text-white/80 transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true">
-                    <path d="m5 7.5 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
-              </h4>
-              {isOpen && (
-                <div id={`${id}-p${i}`} role="region" aria-labelledby={`${id}-h${i}`} className="border-t border-white/10 px-4 pb-4 pt-3 text-[14px] leading-relaxed sm:pl-[60px]">
-                  {s.body}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="mt-auto flex items-start gap-4 rounded-xl border border-[#e0bf78]/60 bg-[#e0bf78]/[0.07] px-5 py-3">
-        <Glyph name="calendar" className="mt-0.5 size-8 text-[#e0bf78]" />
-        <p className="text-[14px] leading-relaxed text-white/85">
-          <span className="font-bold text-[#e7cf9b]">Important Reminder:</span> Submit the complete reservation requirements within <Gold>20 calendar days</Gold>{' '}
-          after payment of the Reservation Fee to avoid penalties or cancellation without further notice.
-        </p>
-      </div>
+                  <span className="block text-[13px] leading-snug text-white/70">{s.summary}</span>
+                </span>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" className={`size-4 shrink-0 text-white/80 transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true">
+                  <path d="m5 7.5 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </h4>
+            {isOpen && (
+              <div id={`${id}-p${i}`} role="region" aria-labelledby={`${id}-h${i}`} className="border-t border-white/10 px-4 pb-4 pt-3 text-[14px] leading-relaxed sm:pl-[60px]">
+                {s.body}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-export function RequirementsPanel({ tab, onTab }: { tab: RequirementsTab; onTab: (t: RequirementsTab) => void }) {
-  const id = useId();
-  const tabs: [RequirementsTab, string, string][] = [
-    ['initial', 'Initial Requirements', 'clipboard'],
-    ['next', 'Next Requirements', 'doc'],
-  ];
-  return (
-    <div className="flex flex-col">
-      <div role="tablist" aria-label="Reservation requirements" className="grid grid-cols-2 gap-2 border-b border-[#e0bf78]/40 pb-3">
-        {tabs.map(([key, label, icon]) => {
-          const active = tab === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              id={`${id}-tab-${key}`}
-              aria-selected={active}
-              aria-controls={`${id}-panel`}
-              onClick={() => onTab(key)}
-              onKeyDown={(e) => {
-                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                  e.preventDefault();
-                  const other = key === 'initial' ? 'next' : 'initial';
-                  onTab(other);
-                  document.getElementById(`${id}-tab-${other}`)?.focus();
-                }
-              }}
-              tabIndex={active ? 0 : -1}
-              className={`flex h-12 items-center justify-center gap-2.5 rounded-xl border text-[15px] font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e7cf9b] sm:text-[17px] ${
-                active ? TAB_ACTIVE : 'border-white/30 text-white hover:border-[#e0bf78]/70'
-              }`}
-            >
-              <Glyph name={icon} className="size-5" />
-              {label}
-            </button>
-          );
-        })}
-      </div>
-      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${tab}`} className="flex flex-col pt-5">
-        {tab === 'initial' ? <Initial /> : <Next />}
-      </div>
-    </div>
-  );
-}
-
-/** The Requirements section of the homepage (/requirements). */
+/** The Requirements section of the homepage (/requirements): Initial and Next side by side. */
 export function Requirements() {
-  const [tab, setTab] = useState<RequirementsTab>('initial');
+  const box = 'rounded-2xl border border-white/20 bg-[#0a1120]/90 p-5 backdrop-blur-sm sm:p-6';
   return (
     <section id="requirements" aria-labelledby="requirements-title" className="relative isolate px-4 py-12 sm:px-8 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:px-10 lg:pb-9 lg:pt-[88px]">
       <SectionSeam />
-      <div className="mx-auto w-full max-w-[960px]">
+      <div className="mx-auto w-full max-w-[1280px]">
         <div className="mb-6 text-center">
           <h2 id="requirements-title" className="font-serif text-[27px] font-semibold leading-tight text-white xl:text-[29px]">
             Reservation <span className="text-gold">Requirements</span>
           </h2>
           <p className="mt-1 text-[15px] text-white/85">What to prepare when you reserve, and what comes next.</p>
         </div>
-        <div className="rounded-2xl border border-white/20 bg-[#0a1120]/90 p-5 backdrop-blur-sm sm:p-6">
-          <RequirementsPanel tab={tab} onTab={setTab} />
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <div className={`${box} flex flex-col lg:self-stretch`}>
+            <BoxTitle icon="clipboard" title={<>Initial <span className="text-[#e7cf9b]">Requirements</span></>} sub="What to prepare to hold and reserve your PHirst home." />
+            <Initial />
+          </div>
+          <div className={box}>
+            <BoxTitle icon="doc" title={<>Next <span className="text-[#e7cf9b]">Requirements</span></>} sub="Tap a group to see the documents it needs." />
+            <Next />
+          </div>
+        </div>
+        <div className="mt-5">
+          <Reminder />
         </div>
       </div>
     </section>
