@@ -1,8 +1,9 @@
-// Page Not Found (404): the glitching "404", a short line, and "Take me home" back to phirst.homes.
+// Page Not Found (404): a glitching "Ay, walang ganitong page, bes.", a short line, and "Take me home"
+// back to phirst.homes. (The glitching "404" is still in components/ui/glitchy-404-1.tsx if wanted.)
 // Shown for any address the site does not know (Netlify serves dist/404.html, a copy of the app).
 
 import { useEffect } from 'react';
-import { Glitchy404 } from '@/components/ui/glitchy-404-1';
+import { GlitchyText } from '@/components/ui/glitchy-text';
 
 export function NotFoundPage() {
   useEffect(() => {
@@ -18,11 +19,12 @@ export function NotFoundPage() {
 
   return (
     <section className="flex min-h-svh flex-col items-center justify-center px-4 pb-16 pt-28 text-center">
-      <h1 className="sr-only">Page not found</h1>
-      <Glitchy404 width={800} height={232} color="#ffffff" className="w-[min(800px,92vw)]" />
-      <p className="mt-2 text-[13px] font-semibold uppercase tracking-[0.22em] text-gold">Page not found</p>
-      <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/70">
-        The page you are looking for does not exist or may have moved.
+      <p className="text-[13px] font-semibold uppercase tracking-[0.22em] text-gold">404 · Page not found</p>
+      <h1 className="mt-4 w-[min(900px,100%)]">
+        <GlitchyText lines={['Ay, walang ganitong', 'page, bes.']} size={68} />
+      </h1>
+      <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/70">
+        Baka mali ang link, o lumipat na ang page. Balik ka na lang sa home!
       </p>
       <a
         href="/"
