@@ -65,12 +65,16 @@ changes the address. A new house id also needs its redirect in `netlify.toml` an
 - `/careers/application`: Sellers Accreditation Form (the old `/application` redirects there) (`components/application-page.tsx`, `signature-pad.tsx`,
   PDF in `lib/saf/`, uploads `lib/upload.ts`).
 - `/login`: homepage with the staff sign-in box open (not indexed).
+- Any unknown address: Page Not Found (`components/not-found-page.tsx`, glitch "404" in
+  `components/ui/glitchy-404-1.tsx`, "Take me home" button). The build copies `dist/index.html` to
+  `dist/404.html` (`vite.config.ts`), which Netlify shows for missing pages. A new page address must
+  be added to `isKnown` in `src/App.tsx`, or it shows the 404.
 - `/admin`: private admin, loaded only on that address (`components/admin/`): dashboard,
   applications, Tripping Requests (bookings). Roles in `netlify/lib/config.mjs`
   (superadmin / admin / agent). Passwords are never in the code (Netlify settings, made with
   `tools/phirst-password-tool.html`). Try it locally with `npm run build` then
   `node tools/admin-dev-server.mjs` (made-up data only).
-- Old static pages still in `public/` (about, privacy-policy, thank-you, house-models/*).
+- Old static pages still in `public/` (about, privacy-policy, thank-you, contact, house-models/*).
 
 **Serverless** (`netlify/functions/`): `inventory`, `bookings`, `applications`,
 `application-files`, `admin`, `admin-purge`; helpers in `netlify/lib/`. Data is in Netlify Blobs;

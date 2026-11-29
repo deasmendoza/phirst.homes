@@ -1,3 +1,5 @@
+import { copyFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, type Connect, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -59,8 +61,20 @@ function localInventory(): Plugin {
   };
 }
 
+// Netlify shows dist/404.html for addresses it has no page for. Making it a copy of the app
+// lets the app show its own Page Not Found (components/not-found-page.tsx).
+function notFoundPage(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'not-found-page',
+    apply: 'build',
+    configResolved: (c) => void (outDir = c.build.outDir),
+    closeBundle: () => copyFileSync(resolve(outDir, 'index.html'), resolve(outDir, '404.html')),
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), localInventory()],
+  plugins: [react(), tailwindcss(), localInventory(), notFoundPage()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('.', import.meta.url)) },
   },

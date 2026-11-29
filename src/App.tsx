@@ -10,6 +10,7 @@ import { houseFromPath } from '@/lib/house-models';
 import { BookViewing, ROUTE_EVENT } from '@/components/book-viewing';
 import { Careers } from '@/components/careers';
 import { ApplicationPage } from '@/components/application-page';
+import { NotFoundPage } from '@/components/not-found-page';
 import { Locations } from '@/components/locations';
 import { SiteNav } from '@/components/site-nav';
 import { SiteFooter } from '@/components/site-footer';
@@ -178,10 +179,32 @@ function ApplicationRoute() {
   );
 }
 
+/** Any address the site does not know: the 404 page, under the usual menu. */
+function NotFoundRoute() {
+  return (
+    <>
+      <AuroraBackground />
+      <MobileHeader />
+      <SiteNav fixedSection="none" />
+      <main className="relative z-10">
+        <NotFoundPage />
+      </main>
+    </>
+  );
+}
+
+// Addresses the app itself shows (the rest get the 404 page).
+const isKnown = (path: string) => {
+  const p = normalize(path);
+  return p === '/' || p === '/index.html' || !!sectionOf(p) || isApplication(p) || p === '/admin' || p === '/login';
+};
+
 export default function App() {
   const [onApplication] = useState(() => isApplication(location.pathname));
   const [onAdmin] = useState(() => normalize(location.pathname) === '/admin');
   const [onLogin] = useState(() => normalize(location.pathname) === '/login');
+  const [notFound] = useState(() => !isKnown(location.pathname));
+  if (notFound) return <NotFoundRoute />;
   if (onAdmin) return <Suspense fallback={null}><AdminPage /></Suspense>;
   return onApplication ? <ApplicationRoute /> : <Home login={onLogin} />;
 }
