@@ -62,6 +62,13 @@ Hero (`components/hero-scroll.tsx`, desktop only; `src/hero-config.ts` switches 
 Each house has its own address, `/house-models/<id>` (ids in `lib/house-models.ts`, e.g.
 `/house-models/calista`): it opens House Models with that house showing, and picking a house
 changes the address. A new house id also needs its redirect in `netlify.toml` and `public/sitemap.xml`.
+Planned, not built yet (owner, 29 Nov 2026): a link preview (Open Graph) per house, so
+`/house-models/charles-150` shared in Messenger/Facebook shows that house's own picture, title and
+description. Messenger and Facebook read only the HTML, not the app, so make it at build time: one
+HTML file per house id (a copy of `dist/index.html` with its own og:/twitter: tags), served for
+`/house-models/<id>` instead of the shared `index.html`. No serverless or edge function (Netlify
+credits). The owner will give the picture, title and description for each house, one at a time;
+do not make them up.
 
 **Other pages:**
 - `/careers/application`: Sellers Accreditation Form (the old `/application` redirects there) (`components/application-page.tsx`, `signature-pad.tsx`,
