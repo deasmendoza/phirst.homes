@@ -1,4 +1,5 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { SectionSeam } from '@/components/ui/section-seam';
 
 // Reservation requirements: their own section (/requirements), centred under the calculator.
@@ -225,71 +226,162 @@ function Initial() {
   );
 }
 
-function Next() {
-  const [open, setOpen] = useState<number | null>(null);
-  const id = useId();
+/** The five groups of Next Requirements, as a list to pick from. */
+function NextList({ active, onPick }: { active: number | null; onPick: (i: number) => void }) {
   return (
     <div className="space-y-2">
       {SECTIONS.map((s, i) => {
-        const isOpen = open === i;
+        const on = active === i;
         return (
-          <div key={s.title} className={`rounded-xl border bg-[#0a1120]/80 transition-colors ${isOpen ? 'border-[#e0bf78]/70' : 'border-white/20'}`}>
-            <h4>
-              <button
-                type="button"
-                id={`${id}-h${i}`}
-                aria-expanded={isOpen}
-                aria-controls={`${id}-p${i}`}
-                onClick={() => setOpen(isOpen ? null : i)}
-                className="flex w-full items-center gap-4 rounded-xl px-4 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e7cf9b]"
-              >
-                <Glyph name={s.icon} className="size-7 text-[#e0bf78]" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[16px] font-bold leading-snug text-white">
-                    {i + 1}. {s.title}
-                  </span>
-                  <span className="block text-[13px] leading-snug text-white/70">{s.summary}</span>
-                </span>
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" className={`size-4 shrink-0 text-white/80 transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true">
-                  <path d="m5 7.5 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            </h4>
-            {isOpen && (
-              <div id={`${id}-p${i}`} role="region" aria-labelledby={`${id}-h${i}`} className="border-t border-white/10 px-4 pb-4 pt-3 text-[14px] leading-relaxed sm:pl-[60px]">
-                {s.body}
-              </div>
-            )}
-          </div>
+          <button
+            key={s.title}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onPick(i)}
+            className={`flex w-full items-center gap-4 rounded-xl border px-4 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e7cf9b] ${
+              on ? 'border-[#e0bf78] bg-[#e0bf78]/15' : 'border-white/20 bg-[#0a1120]/80 hover:border-[#e0bf78]/60'
+            }`}
+          >
+            <Glyph name={s.icon} className="size-7 text-[#e0bf78]" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[16px] font-bold leading-snug text-white">
+                {i + 1}. {s.title}
+              </span>
+              <span className="block text-[13px] leading-snug text-white/70">{s.summary}</span>
+            </span>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" className={`size-4 shrink-0 transition-transform ${on ? 'translate-x-0.5 text-[#e7cf9b]' : 'text-white/80'}`} aria-hidden="true">
+              <path d="m7.5 5 5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         );
       })}
     </div>
   );
 }
 
-/** The Requirements section of the homepage (/requirements): Initial and Next side by side. */
+/** One group of Next Requirements in full; scrolls inside its box. */
+function Detail({ index, onClose }: { index: number; onClose: () => void }) {
+  const s = SECTIONS[index];
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="mb-4 flex items-center gap-4 border-b border-[#e0bf78]/30 pb-4">
+        <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(180deg,#f1dcaa,#e0bf78_55%,#c39a4a)] text-[#14100a]">
+          <Glyph name={s.icon} className="size-8" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#e0bf78]">Next Requirements · {index + 1} of {SECTIONS.length}</div>
+          <h3 className="font-serif text-[clamp(22px,1.8vw,28px)] font-semibold leading-tight text-white">{s.title}</h3>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close and show the Initial Requirements"
+          className="grid size-10 shrink-0 place-items-center rounded-full border border-white/30 text-white transition hover:border-[#e0bf78] hover:text-[#e7cf9b]"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-5" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto pr-2 text-[15px] leading-relaxed [scrollbar-color:rgba(224,191,120,0.55)_transparent] [scrollbar-width:thin]">
+        <p className="mb-3 text-white/70">{s.summary}</p>
+        {s.body}
+      </div>
+      <button type="button" onClick={onClose} className="mt-4 inline-flex items-center gap-2 self-start text-[14px] font-semibold text-[#e7cf9b] hover:underline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+        Back to Initial Requirements
+      </button>
+    </div>
+  );
+}
+
+const BOX = 'rounded-2xl border border-white/20 bg-[#0a1120]/90 p-5 backdrop-blur-sm sm:p-6';
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/**
+ * The Requirements section of the homepage (/requirements). At first: Initial on the left, Next on
+ * the right. Picking a Next group slides the Next list to the left (Initial leaves) and opens that
+ * group on the right, scrolling inside its box (owner, 29 Nov 2026).
+ */
 export function Requirements() {
-  const box = 'rounded-2xl border border-white/20 bg-[#0a1120]/90 p-5 backdrop-blur-sm sm:p-6';
+  const [open, setOpen] = useState<number | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const t = { duration: reduce ? 0 : 0.45, ease: EASE };
+
+  const pick = (i: number) => {
+    setOpen(i);
+    // On a phone the detail opens under the list: bring it into view.
+    if (window.matchMedia('(max-width: 1023px)').matches) setTimeout(() => detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  };
+
+  const nextBox = (
+    <motion.div key="next" layout="position" layoutId="next-box" transition={t} className={`${BOX} lg:h-[560px] lg:overflow-y-auto`}>
+      <BoxTitle icon="doc" title={<>Next <span className="text-[#e7cf9b]">Requirements</span></>} sub="Tap a group to see the documents it needs." />
+      <NextList active={open} onPick={pick} />
+    </motion.div>
+  );
+
   return (
     <section id="requirements" aria-labelledby="requirements-title" className="relative isolate px-4 py-12 sm:px-8 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:px-10 lg:pb-9 lg:pt-[88px]">
       <SectionSeam />
       <div className="mx-auto w-full max-w-[1280px]">
         <div className="mb-6 text-center">
           <h2 id="requirements-title" className="font-serif text-[27px] font-semibold leading-tight text-white xl:text-[29px]">
-            Reservation <span className="text-gold">Requirements</span>
+            Your Home <span className="text-gold">Starts Here</span>
           </h2>
-          <p className="mt-1 text-[15px] text-white/85">What to prepare when you reserve, and what comes next.</p>
+          <p className="mt-1 text-[15px] text-white/85">Complete these requirements and get the keys to your PHirst home.</p>
         </div>
-        <div className="grid items-start gap-5 lg:grid-cols-2">
-          <div className={`${box} flex flex-col lg:self-stretch`}>
-            <BoxTitle icon="clipboard" title={<>Initial <span className="text-[#e7cf9b]">Requirements</span></>} sub="What to prepare to hold and reserve your PHirst home." />
-            <Initial />
+        <LayoutGroup>
+          <div className="grid items-start gap-5 lg:grid-cols-2">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {open == null ? (
+                <motion.div
+                  key="initial"
+                  layout="position"
+                  initial={{ opacity: 0, x: -40 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -40 }}
+                  transition={t}
+                  className={`${BOX} flex flex-col lg:h-[560px]`}
+                >
+                  <BoxTitle icon="clipboard" title={<>Initial <span className="text-[#e7cf9b]">Requirements</span></>} sub="What to prepare to hold and reserve your PHirst home." />
+                  <Initial />
+                </motion.div>
+              ) : (
+                nextBox
+              )}
+              {open == null ? (
+                nextBox
+              ) : (
+                <motion.div
+                  key="detail"
+                  ref={detailRef}
+                  initial={{ opacity: 0, x: 40 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 40 }}
+                  transition={t}
+                  className={`${BOX} flex max-h-[75vh] scroll-mt-20 flex-col lg:h-[560px] lg:max-h-none`}
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={open}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -12 }}
+                      transition={{ duration: reduce ? 0 : 0.25 }}
+                      className="flex min-h-0 flex-1 flex-col"
+                    >
+                      <Detail index={open} onClose={() => setOpen(null)} />
+                    </motion.div>
+                  </AnimatePresence>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-          <div className={box}>
-            <BoxTitle icon="doc" title={<>Next <span className="text-[#e7cf9b]">Requirements</span></>} sub="Tap a group to see the documents it needs." />
-            <Next />
-          </div>
-        </div>
+        </LayoutGroup>
         <div className="mt-5">
           <Reminder />
         </div>

@@ -50,7 +50,9 @@ Hero (`components/hero-scroll.tsx`, desktop only; `src/hero-config.ts` switches 
 `hero.tsx`, or add `?hero=original`) -> House Models (`house-models.tsx`, data in
 `lib/house-models.ts`, `lib/house-photos.ts`) -> Locations (`locations.tsx`, `lib/locations.ts`,
 `lib/ph-map.ts`) -> Calculator (`calculator.tsx`, sheet in `computation-sheet.tsx`) -> Requirements
-(`requirements-panel.tsx`, its own section: Initial and Next Requirements side by side) -> Book a Viewing
+(`requirements-panel.tsx`, its own section titled "Your Home Starts Here": Initial and Next Requirements
+side by side; picking a Next group slides the list to the left and opens that group on the right,
+scrolling inside its box) -> Book a Viewing
 (`book-viewing.tsx`) -> Careers (`careers.tsx`) -> Footer (`site-footer.tsx`). Menu: `site-nav.tsx`
 (desktop), `mobile-header.tsx` (phones; below 1024px there is no hero). Shared look: `components/ui/`.
 
@@ -112,7 +114,7 @@ The calculator branches (`claude/calculator-v2`, `claude/nice-mayer-0dw46o`) are
 - Inputs: Location/Project, House Model, Block & Lot (Memo Terms grouped by TCP first, RSBS last),
   Financing, Payment Term, Years to Pay. No RSBS restriction on terms (RSBS is only a tag).
 - Heading: "Sample Computation". Menu: Calculator (`/calculator`); Requirements (`/requirements`) is a
-  separate section below it (Initial and Next Requirements side by side, no tabs).
+  separate section below it (see the map above).
 - Left: the inputs, then Compute and Reset; after a computation, Copy image and Save PNG.
 - Right: "How to use the calculator" until Compute; then the Sample Computation Sheet (landscape A4,
   1754x1240, design approved by the owner on 29 Nov 2026). It is turned into a PNG (`html-to-image`)
