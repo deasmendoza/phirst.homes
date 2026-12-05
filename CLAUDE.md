@@ -35,7 +35,7 @@ Netlify credits are limited (a production deploy costs about 15). Until the owne
   Production branch > Change). Who can see the site: `configuration/general#visitor-access`
   (it was "Private · only you" at first; it must be public before the domain moves).
   Environment variables to copy to any new account: `PHIRST_SESSION_SECRET`,
-  `PHIRST_PASSWORD_<USERNAME>` for each user, and if set `PHIRST_USERS`, `INVENTORY_SHEET_ID`,
+  `PHIRST_PASSWORD_<USERNAME>` for each user (or one `PHIRST_USERS` = `username:role:Name:pbkdf2-sha256$...` list that also holds the fingerprints), and if set `PHIRST_USERS`, `INVENTORY_SHEET_ID`,
   `INVENTORY_GEOS`. Never paste their values in a chat.
 
 ## 3. Before you push

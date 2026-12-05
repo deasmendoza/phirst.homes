@@ -14,6 +14,8 @@ export function sessionSecret() {
 
 // The stored password fingerprint of a person, from Netlify settings (PHIRST_PASSWORD_<USERNAME>).
 export function passwordHash(userId) {
+  const inline = findUser(userId)?.hash; // set in PHIRST_USERS
+  if (inline) return inline;
   const key = `PHIRST_PASSWORD_${userId.toUpperCase().replace(/[^A-Z0-9]/g, "_")}`;
   const v = String(process.env[key] || "").trim();
   return v || null;

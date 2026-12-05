@@ -4,6 +4,9 @@
 
 // Default team. To change it without touching code, set PHIRST_USERS in Netlify:
 //   PHIRST_USERS = username:role:Display Name, username:role:Display Name, ...
+// A person's password fingerprint can be added at the end, so ONE setting holds everybody:
+//   PHIRST_USERS = username:role:Display Name:pbkdf2-sha256$..., ...
+// (or keep it apart in PHIRST_PASSWORD_<USERNAME>; the one in PHIRST_USERS is used first).
 // roles: superadmin | admin | agent.  Up to 10 people.
 // The team of 30 Nov 2026 (owner): 9 people. Each needs PHIRST_PASSWORD_<USERNAME> in Netlify.
 const DEFAULT_USERS = [
@@ -30,10 +33,11 @@ export function users() {
   const raw = String(process.env.PHIRST_USERS || "").trim() || DEFAULT_USERS;
   const out = [];
   for (const part of raw.split(",")) {
-    const [u, role, ...name] = part.split(":").map((s) => s.trim());
+    const [u, role, ...rest] = part.split(":").map((s) => s.trim());
     if (!/^[a-z0-9][a-z0-9._-]{0,29}$/.test(u || "") || !ROLE_PERMISSIONS[role]) continue;
     if (out.some((x) => x.id === u)) continue;
-    out.push({ id: u, role, name: name.join(":") || u, permissions: ROLE_PERMISSIONS[role] });
+    const hash = rest.length && rest[rest.length - 1].startsWith("pbkdf2-sha256$") ? rest.pop() : null;
+    out.push({ id: u, role, name: rest.join(":") || u, hash, permissions: ROLE_PERMISSIONS[role] });
   }
   return out.slice(0, MAX_USERS);
 }
