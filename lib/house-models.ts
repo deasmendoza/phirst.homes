@@ -35,9 +35,6 @@ export interface House {
 //   /assets/img/models/photos/<id>/  the real pictures (lower left), see lib/house-photos.ts
 const M3 = (name: string) => `/assets/img/models/3d/${name}.webp`;
 
-/** The polaroid photo of a house (a crop of the first hero renders, see design/house-models/make-polaroid.py); Aurora has none yet. */
-export const polaroidPhoto = (h: House): string | null => (h.id === 'aurora' ? null : `/assets/img/models/polaroid/${h.id}.webp`);
-
 // In the order shown on the page.
 export const HOUSES: House[] = [
   { name: 'Calista', status: 'available', unit: 'CALISTA', split: true, floor: 40, lot: [44, 60.5], bedrooms: 2, bathrooms: 1, carport: 1, id: 'calista', model3d: M3('calista') },

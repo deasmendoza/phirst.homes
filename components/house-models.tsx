@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ROUTE_EVENT } from '@/components/book-viewing';
 import { SectionSeam } from '@/components/ui/section-seam';
 import SneakerProductHero, { type SneakerVariant } from '@/components/ui/sneaker-product-hero';
-import { HOUSES, houseFromPath, housePath, houseStats, photoGroups, polaroidPhoto, specLines, type House, type HouseStats } from '@/lib/house-models';
+import { HOUSES, houseFromPath, housePath, houseStats, photoGroups, specLines, type House, type HouseStats } from '@/lib/house-models';
 import { loadInventory, type Unit } from '@/lib/inventory';
 
 // The component reads these three colours; the site is dark, so they are set for dark here.
@@ -28,17 +28,12 @@ function copy(h: House, stats: HouseStats | null | undefined): { description: st
   return { description, extra: stats ? { label: 'AVAILABLE IN', text: list(stats.provinces) } : undefined };
 }
 
-// The 3D-model pictures are kept (public/assets/img/models/3d); switch this to true to show them again.
-const USE_3D = false;
-
 function toVariant(h: House, stats: HouseStats | null | undefined): SneakerVariant {
   return {
     name: h.name,
     swatch: GOLD,
     tint: GOLD,
-    // The polaroid shows the night photo of the house; a house with no photo yet (Aurora) stands on the ground as a cut-out.
-    src: USE_3D ? h.model3d : (polaroidPhoto(h) ?? `/assets/img/models/${h.id}.webp`),
-    cover: !USE_3D && polaroidPhoto(h) !== null,
+    src: h.model3d,
     groups: photoGroups(h),
     eyebrow: 'HOUSE SPECS',
     title: '',
@@ -136,7 +131,6 @@ export function HouseModels() {
         accent={GOLD}
         accentText="#171c3a"
         wordSize={5.5}
-        frame="polaroid"
         style={THEME}
         loupe={false}
         renderAside={({ active, select }) => {
