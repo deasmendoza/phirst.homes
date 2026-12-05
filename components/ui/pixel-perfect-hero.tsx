@@ -61,7 +61,7 @@ export function PixelHero({ word1, word2, description, primaryCta, onPrimaryClic
           <span className="font-serif font-medium italic">{word1}</span>
           <span className="font-sans font-extrabold tracking-tighter">{word2}</span>
         </h1>
-        <p className="mt-2 w-0 min-w-full px-1 text-left text-xl font-light leading-relaxed text-white/85">{description}</p>
+        <p className="mt-2 w-0 min-w-full px-1 text-center text-xl font-light leading-relaxed text-white/85">{description}</p>
       </div>
 
       {/* Buttons */}
