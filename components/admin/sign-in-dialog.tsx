@@ -1,46 +1,26 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { login } from '@/components/admin/api';
+import { GlassSignIn } from '@/components/ui/vesper-glass-auth';
 
-// The staff sign-in box. It pops up when the PHirst logo is clicked, and opens by itself on /login. A wrong password never says which half was wrong.
+// The staff sign-in box (glass card, black and gold). It pops up when the PHirst logo or the hero Sign In button is clicked, and opens by itself on /login. A wrong password never says which half was wrong.
 
-const INPUT =
-  'h-11 w-full rounded-[10px] border border-[#d9b35f]/75 bg-[#0b0b0b]/80 px-3 text-[15px] text-white outline-none placeholder:text-white/35 focus:border-gold-soft focus:ring-2 focus:ring-gold/35';
+const REMEMBER_KEY = 'phirst-staff-username';
 
-export function SignInForm({ onDone }: { onDone: () => void }) {
-  const [user, setUser] = useState('');
-  const [pw, setPw] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError('');
-    try {
-      await login(user, pw);
-      onDone();
-    } catch (err) {
-      setError((err as Error).message);
-      setPw('');
-    } finally {
-      setBusy(false);
-    }
+function rememberedUsername() {
+  try {
+    return localStorage.getItem(REMEMBER_KEY) ?? '';
+  } catch {
+    return '';
   }
-  return (
-    <form onSubmit={submit} className="grid gap-4">
-      <div>
-        <label htmlFor="adm-user" className="mb-1 block text-[14px] font-semibold text-white">Username</label>
-        <input id="adm-user" className={INPUT} value={user} onChange={(e) => setUser(e.target.value)} autoComplete="username" autoCapitalize="off" spellCheck={false} required />
-      </div>
-      <div>
-        <label htmlFor="adm-pass" className="mb-1 block text-[14px] font-semibold text-white">Password</label>
-        <input id="adm-pass" type="password" className={INPUT} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" required />
-      </div>
-      {error && <p role="alert" className="text-[14px] font-semibold text-[#ff9c8f]">{error}</p>}
-      <button disabled={busy} className="h-12 rounded-full bg-[linear-gradient(100deg,#c2933a,#ecca7c_42%,#e3bb63_62%,#c79a3f)] text-[15px] font-bold text-[#1e1e1e] disabled:opacity-60">
-        {busy ? 'One moment…' : 'Sign in'}
-      </button>
-    </form>
-  );
+}
+
+function remember(username: string, on: boolean) {
+  try {
+    if (on) localStorage.setItem(REMEMBER_KEY, username);
+    else localStorage.removeItem(REMEMBER_KEY);
+  } catch {
+    /* private window: nothing to remember */
+  }
 }
 
 export function SignInDialog({ onClose }: { onClose: () => void }) {
@@ -53,11 +33,20 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && ref.current?.close()}
-      className="m-auto w-[min(92vw,420px)] rounded-[22px] border border-[#d9a94a]/70 bg-[linear-gradient(180deg,#161616,#0b0b0b)] p-0 text-white shadow-[0_24px_70px_rgba(0,0,0,0.6)] backdrop:bg-black/70"
+      className="m-auto w-[min(94vw,480px)] overflow-visible border-0 bg-transparent p-0 text-white backdrop:bg-black/60 backdrop:backdrop-blur-sm"
     >
-      <div className="p-6 sm:p-8">
-        <SignInForm onDone={() => (location.href = '/admin')} />
-        <button type="button" onClick={() => ref.current?.close()} className="mt-4 w-full text-center text-[13px] text-white/60 underline">Close</button>
+      <div className="flex flex-col items-center gap-3 p-3">
+        <GlassSignIn
+          logoSrc="/assets/img/mph-logo.webp"
+          logoName="PHIRST.HOMES"
+          initialUsername={rememberedUsername()}
+          onSubmit={async ({ username, password, remember: keep }) => {
+            await login(username, password);
+            remember(username, keep);
+            location.href = '/admin';
+          }}
+        />
+        <button type="button" onClick={() => ref.current?.close()} className="cursor-pointer text-[13px] text-white/70 underline hover:text-gold-soft">Close</button>
       </div>
     </dialog>
   );
