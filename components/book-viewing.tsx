@@ -227,7 +227,7 @@ export function BookViewing() {
     <section
       id="book-a-viewing"
       aria-labelledby="book-viewing-title"
-      className="relative isolate scroll-mt-16 overflow-hidden bg-[#06142a] lg:scroll-mt-0 px-4 py-12 sm:px-8 lg:flex lg:min-h-screen lg:items-center lg:px-[clamp(40px,4vw,84px)] lg:pb-5 lg:pt-[84px]"
+      className="relative isolate overflow-hidden bg-[#06142a] px-4 py-12 sm:px-8 lg:flex lg:min-h-screen lg:items-center lg:px-[clamp(40px,4vw,84px)] lg:pb-5 lg:pt-[84px]"
     >
       {/* Backdrop: deep navy with soft light, and gold ribbons sweeping through two corners */}
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">

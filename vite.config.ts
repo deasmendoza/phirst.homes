@@ -25,6 +25,13 @@ function localInventory(): Plugin {
       res.end(JSON.stringify(result.error ? { error: result.error } : { ok: true, local: true }));
       return;
     }
+    // Saved bookings live on Netlify only, so there is nothing to list locally.
+    if (req.url && /^\/api\/bookings(\?|$)/.test(req.url) && req.method === 'GET') {
+      res.statusCode = 503;
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ error: 'Bookings are only saved on Netlify. Open this page on the live site or a Deploy Preview.' }));
+      return;
+    }
     if (!req.url || !/^\/api\/inventory(\?|$)/.test(req.url)) return next();
     try {
       // @ts-expect-error plain JavaScript module without type declarations

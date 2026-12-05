@@ -13,6 +13,11 @@ function openedOnSection() {
   return (location.pathname.replace(/\/+$/, '') || '/') !== '/' || location.hash.length > 1;
 }
 
+/** Visitors who ask their device to reduce motion get the picture already open and a page that scrolls normally. */
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export function HeroScroll() {
   return (
     <ScrollExpandMedia
@@ -23,7 +28,7 @@ export function HeroScroll() {
       title="PHirst Homes"
       date="Team M-BigTime"
       scrollToExpand="Scroll to explore"
-      startExpanded={openedOnSection()}
+      startExpanded={openedOnSection() || prefersReducedMotion()}
     />
   );
 }

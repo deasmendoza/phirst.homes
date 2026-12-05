@@ -3,6 +3,7 @@
 // Scroll Expansion Hero. The scroll maths (wheel 0.0009, touch 0.005 / 0.008, sizes, fades and the
 // words flying apart) are the original component's. Changes made to fit this website:
 //  - plain <img> instead of next/image (this site is Vite, not Next.js)
+//  - CSS opacity transitions instead of framer-motion (the library was only used for those fades)
 //  - gold and serif styling instead of the demo's blue
 //  - the scroll state is also kept in refs, so menu links and the browser's back button can
 //    open the hero first and then scroll to their section (otherwise the hero scrolls them back up)
@@ -11,7 +12,6 @@
 //  - on desktop the picture keeps clear of the fixed navigation
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion } from "framer-motion";
 
 interface ScrollExpandMediaProps {
   mediaType?: "video" | "image";
@@ -200,11 +200,9 @@ const ScrollExpandMedia = ({
     >
       <section className="relative flex flex-col items-center justify-start min-h-[100dvh]">
         <div className="relative w-full flex flex-col items-center min-h-[100dvh]">
-          <motion.div
+          <div
             className="absolute inset-0 z-0 h-full"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 - scrollProgress }}
-            transition={{ duration: 0.1 }}
+            style={{ opacity: 1 - scrollProgress, transition: "opacity 0.1s" }}
           >
             <img
               src={bgImageSrc}
@@ -220,7 +218,7 @@ const ScrollExpandMedia = ({
               }}
             />
             <div className="absolute inset-0 bg-black/10" />
-          </motion.div>
+          </div>
 
           <div className="container mx-auto flex flex-col items-center justify-start relative z-10">
             <div className="flex flex-col items-center justify-center w-full h-[100dvh] relative">
@@ -259,11 +257,9 @@ const ScrollExpandMedia = ({
                         style={{ pointerEvents: "none" }}
                       ></div>
 
-                      <motion.div
+                      <div
                         className="absolute inset-0 bg-black/30 rounded-xl"
-                        initial={{ opacity: 0.7 }}
-                        animate={{ opacity: 0.5 - scrollProgress * 0.3 }}
-                        transition={{ duration: 0.2 }}
+                        style={{ opacity: 0.5 - scrollProgress * 0.3, transition: "opacity 0.2s" }}
                       />
                     </div>
                   ) : (
@@ -286,11 +282,9 @@ const ScrollExpandMedia = ({
                         style={{ pointerEvents: "none" }}
                       ></div>
 
-                      <motion.div
+                      <div
                         className="absolute inset-0 bg-black/30 rounded-xl"
-                        initial={{ opacity: 0.7 }}
-                        animate={{ opacity: 0.5 - scrollProgress * 0.3 }}
-                        transition={{ duration: 0.2 }}
+                        style={{ opacity: 0.5 - scrollProgress * 0.3, transition: "opacity 0.2s" }}
                       />
                     </div>
                   )
@@ -305,11 +299,9 @@ const ScrollExpandMedia = ({
                       className="w-full h-full object-cover rounded-xl"
                     />
 
-                    <motion.div
+                    <div
                       className="absolute inset-0 bg-black/50 rounded-xl"
-                      initial={{ opacity: 0.7 }}
-                      animate={{ opacity: 0.7 - scrollProgress * 0.3 }}
-                      transition={{ duration: 0.2 }}
+                      style={{ opacity: 0.7 - scrollProgress * 0.3, transition: "opacity 0.2s" }}
                     />
                   </div>
                 )}
@@ -339,30 +331,28 @@ const ScrollExpandMedia = ({
                   textBlend ? "mix-blend-difference" : "mix-blend-normal"
                 }`}
               >
-                <motion.h2
+                <h2
                   className={titleClass}
                   style={{ color: GOLD, transform: `translateX(-${textTranslateX}vw)` }}
                 >
                   {firstWord}
-                </motion.h2>
-                <motion.h2
+                </h2>
+                <h2
                   className={`${titleClass} text-center`}
                   style={{ color: "#ffffff", transform: `translateX(${textTranslateX}vw)` }}
                 >
                   {restOfTitle}
-                </motion.h2>
+                </h2>
               </div>
             </div>
 
             {children ? (
-              <motion.section
+              <section
                 className="flex flex-col w-full px-8 py-10 md:px-16 lg:py-20"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: showContent ? 1 : 0 }}
-                transition={{ duration: 0.7 }}
+                style={{ opacity: showContent ? 1 : 0, transition: "opacity 0.7s" }}
               >
                 {children}
-              </motion.section>
+              </section>
             ) : null}
           </div>
         </div>

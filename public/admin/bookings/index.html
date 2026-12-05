@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Site Tripping Bookings | PHIRST.HOMES</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+  :root { color-scheme: dark; --gold: #f2b63c; --line: rgba(242, 182, 60, 0.3); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #05070d; color: #fff; font: 15px/1.45 "Montserrat", "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--line); background: #0a1224; }
+  h1 { margin: 0; font-size: 20px; }
+  h1 span { color: var(--gold); }
+  main { padding: 20px 24px 48px; }
+  form.login { max-width: 360px; margin: 12vh auto; display: grid; gap: 12px; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: #0a1224; }
+  input, select, button { font: inherit; border-radius: 10px; border: 1px solid var(--line); background: #040b1a; color: #fff; padding: 9px 12px; }
+  button { cursor: pointer; background: var(--gold); color: #14100a; font-weight: 700; border: 0; }
+  button.ghost { background: transparent; color: #fff; border: 1px solid var(--line); font-weight: 600; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .tools input[type=search] { flex: 1 1 240px; }
+  .muted { color: rgba(255, 255, 255, 0.6); }
+  .error { color: #fecaca; background: rgba(127, 29, 29, 0.45); border: 1px solid rgba(248, 113, 113, 0.6); padding: 8px 12px; border-radius: 10px; }
+  .table { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+  table { border-collapse: collapse; width: 100%; min-width: 1100px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+  th { position: sticky; top: 0; background: #0a1224; color: var(--gold); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+  tr.past td { opacity: 0.5; }
+  td.when { white-space: nowrap; font-weight: 700; }
+  td small { display: block; color: rgba(255, 255, 255, 0.6); }
+  a { color: #ffd77a; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PHIRST.HOMES <span>Site Tripping Bookings</span></h1>
+  <button class="ghost" id="logout" type="button" hidden>Sign out</button>
+</header>
+<main>
+  <form class="login" id="login">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Open bookings</button>
+    <p class="error" id="login-error" role="alert" hidden></p>
+  </form>
+
+  <section id="list" hidden>
+    <div class="tools">
+      <input type="search" id="search" placeholder="Search name, number, pick up point, project…" aria-label="Search bookings">
+      <select id="when" aria-label="Which bookings">
+        <option value="upcoming">Upcoming visits</option>
+        <option value="all">All bookings</option>
+      </select>
+      <button class="ghost" id="refresh" type="button">Refresh</button>
+      <button id="csv" type="button">Download CSV</button>
+    </div>
+    <p class="muted" id="summary"></p>
+    <div class="table">
+      <table>
+        <thead>
+          <tr><th>Visit</th><th>Client</th><th>Contact</th><th>Pax</th><th>Pick up point</th><th>Itinerary</th><th>From calculator</th><th>Received</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  // The password is kept only for this browser tab, and is sent to /api/bookings to read the list.
+  const KEY = 'phirst-bookings-password';
+  const $ = (id) => document.getElementById(id);
+  let bookings = [];
+
+  const today = () => {
+    // Today in the Philippines (UTC+8).
+    return new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  };
+
+  const el = (tag, text, cls) => {
+    const e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  };
+
+  const time12 = (t) => {
+    if (!/^\d{2}:\d{2}$/.test(t || '')) return t || '';
+    let [h, m] = t.split(':').map(Number);
+    const ap = h < 12 ? 'AM' : 'PM';
+    h = h % 12 || 12;
+    return `${h}:${String(m).padStart(2, '0')} ${ap}`;
+  };
+
+  const visitDate = (d) => {
+    const x = new Date(`${d}T00:00:00`);
+    return Number.isNaN(x.getTime()) ? d : x.toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  };
+
+  const facebookLink = (v) => {
+    if (!v) return null;
+    const url = /^https?:\/\//i.test(v) ? v : /facebook\.com|fb\.com/i.test(v) ? `https://${v}` : `https://www.facebook.com/${encodeURIComponent(v.replace(/^@/, ''))}`;
+    try {
+      const u = new URL(url);
+      return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null;
+    } catch {
+      return null;
+    }
+  };
+
+  function visible() {
+    const q = $('search').value.trim().toLowerCase();
+    const upcoming = $('when').value === 'upcoming';
+    const t = today();
+    return bookings
+      .filter((b) => !upcoming || (b.date || '') >= t)
+      .filter((b) => !q || JSON.stringify(b).toLowerCase().includes(q))
+      .sort((a, b) => (upcoming ? `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`) : (b.receivedAt || '').localeCompare(a.receivedAt || '')));
+  }
+
+  function render() {
+    const list = visible();
+    const t = today();
+    const tbody = $('rows');
+    tbody.replaceChildren();
+    for (const b of list) {
+      const tr = el('tr');
+      if ((b.date || '') < t) tr.className = 'past';
+
+      const when = el('td', visitDate(b.date), 'when');
+      when.append(el('small', time12(b.time)));
+
+      const client = el('td', b.clientName);
+
+      const contact = el('td');
+      if (b.clientContact) {
+        const a = el('a', b.clientContact);
+        a.href = `tel:${b.clientContact.replace(/[^\d+]/g, '')}`;
+        contact.append(a);
+      }
+      if (b.clientEmail) {
+        const a = el('a', b.clientEmail);
+        a.href = `mailto:${b.clientEmail}`;
+        const s = el('small');
+        s.append(a);
+        contact.append(s);
+      }
+      const fb = facebookLink(b.clientFacebook);
+      if (b.clientFacebook) {
+        const s = el('small');
+        if (fb) {
+          const a = el('a', b.clientFacebook);
+          a.href = fb;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          s.append(a);
+        } else s.textContent = b.clientFacebook;
+        contact.append(s);
+      }
+
+      const viewed = [b.project, b.houseModel, b.unit].filter(Boolean).join(' · ');
+      const received = b.receivedAt ? new Date(b.receivedAt).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+
+      tr.append(when, client, contact, el('td', String(b.totalPax ?? '')), el('td', b.pickupPoint), el('td', b.itinerary), el('td', viewed || '—'), el('td', received));
+      tbody.append(tr);
+    }
+    const word = (n) => `${n} booking${n === 1 ? '' : 's'}`;
+    $('summary').textContent = list.length ? `Showing ${word(list.length)} of ${word(bookings.length)}.` : bookings.length ? 'No bookings match.' : 'No bookings yet.';
+  }
+
+  async function load(password) {
+    const res = await fetch('/api/bookings', { headers: { authorization: `Bearer ${password}` }, cache: 'no-store' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `The list could not be read (${res.status}).`);
+    bookings = Array.isArray(data.bookings) ? data.bookings : [];
+  }
+
+  async function open(password) {
+    $('login-error').hidden = true;
+    try {
+      await load(password);
+      sessionStorage.setItem(KEY, password);
+      $('login').hidden = true;
+      $('list').hidden = false;
+      $('logout').hidden = false;
+      render();
+    } catch (err) {
+      sessionStorage.removeItem(KEY);
+      $('login').hidden = false;
+      $('list').hidden = true;
+      $('logout').hidden = true;
+      $('login-error').textContent = err.message;
+      $('login-error').hidden = false;
+    }
+  }
+
+  const csvCell = (v) => {
+    let s = String(v ?? '');
+    // Stops spreadsheet programs treating a typed value as a formula.
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+
+  function downloadCsv() {
+    const cols = [
+      ['Date Needed', 'date'], ['Time Needed', 'time'], ['Pick up point', 'pickupPoint'], ['Itinerary', 'itinerary'], ['Total Pax', 'totalPax'],
+      ['Purpose', 'purpose'], ["Client's Name", 'clientName'], ["Client's Contact Number", 'clientContact'], ["Client's E-mail", 'clientEmail'],
+      ["Client's Facebook", 'clientFacebook'], ['Project', 'project'], ['House Model', 'houseModel'], ['Unit', 'unit'],
+      ['Charged To', 'chargedTo'], ['Department', 'department'], ['Div Head', 'divHead'], ['Gen Manager', 'genManager'],
+      ['Area Manager', 'areaManager'], ["Seller's Name", 'sellerName'], ["Seller's Contact Number", 'sellerContact'], ['Received', 'receivedAt'],
+    ];
+    const lines = [cols.map(([h]) => csvCell(h)).join(',')];
+    for (const b of visible()) lines.push(cols.map(([, k]) => csvCell(b[k])).join(','));
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `site-tripping-bookings-${today()}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  $('login').addEventListener('submit', (e) => {
+    e.preventDefault();
+    open($('password').value);
+  });
+  $('search').addEventListener('input', render);
+  $('when').addEventListener('change', render);
+  $('refresh').addEventListener('click', () => open(sessionStorage.getItem(KEY) || ''));
+  $('csv').addEventListener('click', downloadCsv);
+  $('logout').addEventListener('click', () => {
+    sessionStorage.removeItem(KEY);
+    location.reload();
+  });
+
+  const saved = sessionStorage.getItem(KEY);
+  if (saved) open(saved);
+})();
+</script>
+</body>
+</html>
