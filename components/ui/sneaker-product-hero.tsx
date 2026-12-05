@@ -71,6 +71,8 @@ export type SneakerVariant = {
   description?: string
   /** "listing" mode: the pictures at the lower left, in menu groups (e.g. Exterior, Interior). Hold to zoom in the viewer. */
   groups?: SneakerGroup[]
+  /** "polaroid" frame: `src` is a real photograph that fills the photo area, not a cut-out that stands on the ground. */
+  cover?: boolean
   /** "listing" mode: a labelled extra block under the description, styled like the other labels. */
   extra?: { label: string; text?: string }
   /** The big word behind the product. Defaults to `name`. */
@@ -699,6 +701,7 @@ export default function SneakerProductHero({
             shoeRefs.current[i] = el
           }}
           className="snp-shoe"
+          data-cover={vv.cover ? "true" : undefined}
           src={vv.src}
           alt={i === active ? (listing ? vv.name : `${title} in ${vv.name}`) : ""}
           aria-hidden={i === active ? undefined : true}
@@ -708,6 +711,7 @@ export default function SneakerProductHero({
       ))}
       <span
         className="snp-shoe snp-sheen"
+        data-cover={variants[active]?.cover ? "true" : undefined}
         ref={sheenRef}
         aria-hidden="true"
         style={{ WebkitMaskImage: `url("${variants[active]?.src}")`, maskImage: `url("${variants[active]?.src}")` }}
@@ -764,9 +768,9 @@ export default function SneakerProductHero({
 /* Polaroid */
 .snp-root[data-frame="polaroid"] .snp-word,.snp-root[data-frame="polaroid"] .snp-reflects,.snp-root[data-frame="polaroid"] .snp-floor{display:none}
 .snp-root[data-frame="polaroid"] .snp-tilt{display:grid;place-items:center}
-.snp-pol{position:relative;width:92%;max-height:100%;aspect-ratio:1.18;rotate:-1.6deg;background:linear-gradient(160deg,#fbf7ee,#efe7d6);border-radius:3px;
+.snp-pol{position:relative;width:88%;max-height:100%;aspect-ratio:.95;rotate:-1.6deg;background:linear-gradient(160deg,#fbf7ee,#efe7d6);border-radius:3px;
   box-shadow:0 26px 54px -14px rgba(0,0,0,.7),0 3px 10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(120,100,60,.18)}
-.snp-pol-photo{position:absolute;inset:5.2% 5.4% 23% 5.4%;overflow:hidden;background:
+.snp-pol-photo{position:absolute;inset:5.5% 6% 25% 6%;overflow:hidden;background:
   radial-gradient(1.3px 1.3px at 11% 16%,#fff 55%,transparent 60%),radial-gradient(1px 1px at 27% 9%,#ffd77a 55%,transparent 60%),
   radial-gradient(1.2px 1.2px at 44% 20%,#fff 55%,transparent 60%),radial-gradient(1px 1px at 63% 8%,#fff 55%,transparent 60%),
   radial-gradient(1.3px 1.3px at 79% 18%,#ffd77a 55%,transparent 60%),radial-gradient(1px 1px at 91% 10%,#fff 55%,transparent 60%),
@@ -776,9 +780,12 @@ export default function SneakerProductHero({
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),inset 0 0 26px rgba(0,0,0,.55)}
 .snp-pol-photo::before{content:"";position:absolute;left:0;right:0;bottom:0;height:13%;background:linear-gradient(180deg,rgba(60,48,22,.0),rgba(42,32,14,.92))}
 .snp-pol-cap{position:absolute;left:5%;right:5%;bottom:4.5%;text-align:center;font-family:"Caveat","Segoe Script","Bradley Hand",cursive;font-weight:700;
-  font-size:max(24px,3.1cqw);line-height:1;color:#2b2a2e;letter-spacing:.01em;transform:rotate(-1deg)}
+  font-size:max(26px,3.3cqw);line-height:1;color:#2b2a2e;letter-spacing:.01em;transform:rotate(-1deg)}
 .snp-root[data-frame="polaroid"] .snp-shoe{left:50%;top:auto;bottom:3%;translate:-50% 0;width:94%;height:90%;aspect-ratio:auto;object-fit:contain;object-position:50% 100%;
   filter:drop-shadow(0 6px 9px rgba(0,0,0,.5))}
+.snp-root[data-frame="polaroid"] .snp-shoe[data-cover="true"]{left:0;top:0;bottom:auto;translate:none;width:100%;height:100%;object-fit:cover;object-position:50% 70%;filter:none}
+.snp-root[data-frame="polaroid"] .snp-shoe.snp-sheen[data-cover="true"]{-webkit-mask-size:cover;mask-size:cover;-webkit-mask-position:50% 70%;mask-position:50% 70%}
+.snp-root[data-frame="polaroid"] .snp-pol-photo:has(.snp-shoe[data-cover="true"]:not([style*="hidden"]))::before{display:none}
 .snp-root[data-frame="polaroid"] .snp-shoe.snp-sheen{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:50% 100%;mask-position:50% 100%;filter:none}
 .snp-tabs{display:flex;flex-wrap:wrap;gap:.6cqw;margin-top:5cqw}
 .snp-chip.snp-tab{padding:.4cqw .85cqw;font-size:max(11px,.9cqw)}
@@ -963,8 +970,8 @@ a.snp-cta{text-decoration:none}
   .snp-swatches{margin-top:12px;gap:16px}
   .snp-root[data-mode="listing"] .snp-body{grid-template-columns:1fr;padding-right:20px}
   .snp-chips{gap:8px;margin-top:10px}
-  .snp-root[data-frame="polaroid"] .snp-stage{min-height:calc((100cqw - 40px) / 1.18 + 14px)}
-  .snp-pol{width:96%}
+  .snp-root[data-frame="polaroid"] .snp-stage{min-height:calc((100cqw - 40px) * .88 / .95 + 14px)}
+  .snp-pol{width:94%}
   .snp-pol-cap{font-size:30px}
   .snp-tabs{gap:8px;margin-top:18px}
   .snp-chip.snp-tab{padding:6px 12px;font-size:12px}
