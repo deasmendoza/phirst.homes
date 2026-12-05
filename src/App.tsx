@@ -134,7 +134,7 @@ function Home({ login = false }: { login?: boolean }) {
         {/* The hero keeps its own solid night backdrop: the shared gold glow background starts below it.
             Below 1024px (phones and tablets) there is no hero: the page opens on the House Models. */}
         {desktop && (
-          <div className="bg-night">
+          <div className={heroVariant === 'pixel' ? '' : 'bg-night'}>
             {heroVariant === 'original' ? (
               <Hero desktop={desktop} />
             ) : heroVariant === 'scroll' ? (
