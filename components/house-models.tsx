@@ -28,12 +28,15 @@ function copy(h: House, stats: HouseStats | null | undefined): { description: st
   return { description, extra: stats ? { label: 'AVAILABLE IN', text: list(stats.provinces) } : undefined };
 }
 
+// The 3D-model pictures are kept (public/assets/img/models/3d); switch this to true to show them again.
+const USE_3D = false;
+
 function toVariant(h: House, stats: HouseStats | null | undefined): SneakerVariant {
   return {
     name: h.name,
     swatch: GOLD,
     tint: GOLD,
-    src: h.model3d,
+    src: USE_3D ? h.model3d : `/assets/img/models/${h.id}.webp`,
     groups: photoGroups(h),
     eyebrow: 'HOUSE SPECS',
     title: '',
@@ -131,6 +134,7 @@ export function HouseModels() {
         accent={GOLD}
         accentText="#171c3a"
         wordSize={5.5}
+        frame="polaroid"
         style={THEME}
         loupe={false}
         renderAside={({ active, select }) => {

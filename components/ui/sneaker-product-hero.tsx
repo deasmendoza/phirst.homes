@@ -128,6 +128,12 @@ export type SneakerProductHeroProps = {
   accentText?: string
   /** Size of the big word behind the product, in cqw. Default 11. */
   wordSize?: number
+  /**
+   * "listing" mode: show the product as a polaroid. The picture sits in the photo area (night sky, a
+   * glow of the tint, the ground) and the variant's name is written on the white strip at the bottom;
+   * the big word behind the product is not shown. The whole card floats and leans to the pointer.
+   */
+  frame?: "polaroid"
   /** Any CSS length. The section is at least this tall. Default 100svh. */
   height?: number | string
   className?: string
@@ -243,6 +249,7 @@ export default function SneakerProductHero({
   accent,
   accentText,
   wordSize = 11,
+  frame,
   height = "100svh",
   className,
   style,
@@ -682,6 +689,31 @@ export default function SneakerProductHero({
     ...style,
   }
   const cur = variants[active]
+  // The house pictures (one per variant, only the one on show is visible) and the light sweep over them.
+  const pictures = (
+    <>
+      {variants.map((vv, i) => (
+        <img
+          key={i}
+          ref={(el) => {
+            shoeRefs.current[i] = el
+          }}
+          className="snp-shoe"
+          src={vv.src}
+          alt={i === active ? (listing ? vv.name : `${title} in ${vv.name}`) : ""}
+          aria-hidden={i === active ? undefined : true}
+          draggable={false}
+          style={{ visibility: i === active ? "visible" : "hidden" }}
+        />
+      ))}
+      <span
+        className="snp-shoe snp-sheen"
+        ref={sheenRef}
+        aria-hidden="true"
+        style={{ WebkitMaskImage: `url("${variants[active]?.src}")`, maskImage: `url("${variants[active]?.src}")` }}
+      />
+    </>
+  )
   const copy = {
     eyebrow: cur?.eyebrow ?? eyebrow,
     title: cur?.title ?? title,
@@ -702,6 +734,7 @@ export default function SneakerProductHero({
       className={"snp-root" + (className ? " " + className : "")}
       data-mode={mode}
       data-loupe={loupeOn}
+      data-frame={listing ? frame : undefined}
       style={{ minHeight: height, ...cssVars }}
       aria-label={title}
     >
@@ -728,13 +761,32 @@ export default function SneakerProductHero({
 .snp-root[data-mode="listing"] .snp-extra .snp-desc{margin-top:1cqw}
 .snp-root[data-mode="listing"] .snp-desc{margin-top:2.4cqw}
 .snp-root[data-loupe="false"] .snp-stage{cursor:auto}
+/* Polaroid */
+.snp-root[data-frame="polaroid"] .snp-word,.snp-root[data-frame="polaroid"] .snp-reflects,.snp-root[data-frame="polaroid"] .snp-floor{display:none}
+.snp-root[data-frame="polaroid"] .snp-tilt{display:grid;place-items:center}
+.snp-pol{position:relative;width:92%;max-height:100%;aspect-ratio:1.18;rotate:-1.6deg;background:linear-gradient(160deg,#fbf7ee,#efe7d6);border-radius:3px;
+  box-shadow:0 26px 54px -14px rgba(0,0,0,.7),0 3px 10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(120,100,60,.18)}
+.snp-pol-photo{position:absolute;inset:5.2% 5.4% 23% 5.4%;overflow:hidden;background:
+  radial-gradient(1.3px 1.3px at 11% 16%,#fff 55%,transparent 60%),radial-gradient(1px 1px at 27% 9%,#ffd77a 55%,transparent 60%),
+  radial-gradient(1.2px 1.2px at 44% 20%,#fff 55%,transparent 60%),radial-gradient(1px 1px at 63% 8%,#fff 55%,transparent 60%),
+  radial-gradient(1.3px 1.3px at 79% 18%,#ffd77a 55%,transparent 60%),radial-gradient(1px 1px at 91% 10%,#fff 55%,transparent 60%),
+  radial-gradient(1px 1px at 18% 34%,#fff 55%,transparent 60%),radial-gradient(1px 1px at 86% 32%,#fff 55%,transparent 60%),
+  radial-gradient(120% 75% at 50% 100%,color-mix(in oklab,var(--snp-tint) 40%,transparent),transparent 70%),
+  linear-gradient(180deg,#0b1730 0%,#070d1c 62%,#17120a 100%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),inset 0 0 26px rgba(0,0,0,.55)}
+.snp-pol-photo::before{content:"";position:absolute;left:0;right:0;bottom:0;height:13%;background:linear-gradient(180deg,rgba(60,48,22,.0),rgba(42,32,14,.92))}
+.snp-pol-cap{position:absolute;left:5%;right:5%;bottom:4.5%;text-align:center;font-family:"Caveat","Segoe Script","Bradley Hand",cursive;font-weight:700;
+  font-size:max(24px,3.1cqw);line-height:1;color:#2b2a2e;letter-spacing:.01em;transform:rotate(-1deg)}
+.snp-root[data-frame="polaroid"] .snp-shoe{left:50%;top:auto;bottom:3%;translate:-50% 0;width:94%;height:90%;aspect-ratio:auto;object-fit:contain;object-position:50% 100%;
+  filter:drop-shadow(0 6px 9px rgba(0,0,0,.5))}
+.snp-root[data-frame="polaroid"] .snp-shoe.snp-sheen{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:50% 100%;mask-position:50% 100%;filter:none}
 .snp-tabs{display:flex;flex-wrap:wrap;gap:.6cqw;margin-top:5cqw}
 .snp-chip.snp-tab{padding:.4cqw .85cqw;font-size:max(11px,.9cqw)}
 .snp-tabs + .snp-thumbs{margin-top:1.3cqw}
-.snp-root[data-mode="listing"] .snp-thumbs{gap:1.1cqw}
-.snp-root[data-mode="listing"] .snp-thumbset{gap:1.1cqw}
-.snp-root[data-mode="listing"] .snp-thumb{width:6.6cqw;height:4.5cqw;border-radius:6px}
-.snp-arrow{flex:none;width:max(30px,2.6cqw);height:max(30px,2.6cqw);border-radius:50%;display:grid;place-items:center;
+.snp-root[data-mode="listing"] .snp-thumbs{gap:.8cqw}
+.snp-root[data-mode="listing"] .snp-thumbset{gap:.8cqw}
+.snp-root[data-mode="listing"] .snp-thumb{width:5.4cqw;height:3.8cqw;border-radius:5px}
+.snp-arrow{flex:none;width:max(28px,2.2cqw);height:max(28px,2.2cqw);border-radius:50%;display:grid;place-items:center;
   border:1px solid color-mix(in oklab,var(--color-foreground) 35%,transparent);transition:background .2s,opacity .2s,transform .2s}
 .snp-arrow:not(:disabled):hover{background:var(--snp-accent,var(--color-foreground));color:var(--snp-accent-fg,var(--color-background));transform:scale(1.06)}
 .snp-arrow:disabled{opacity:.3;cursor:default}
@@ -911,6 +963,9 @@ a.snp-cta{text-decoration:none}
   .snp-swatches{margin-top:12px;gap:16px}
   .snp-root[data-mode="listing"] .snp-body{grid-template-columns:1fr;padding-right:20px}
   .snp-chips{gap:8px;margin-top:10px}
+  .snp-root[data-frame="polaroid"] .snp-stage{min-height:calc((100cqw - 40px) / 1.18 + 14px)}
+  .snp-pol{width:96%}
+  .snp-pol-cap{font-size:30px}
   .snp-tabs{gap:8px;margin-top:18px}
   .snp-chip.snp-tab{padding:6px 12px;font-size:12px}
   .snp-root[data-mode="listing"] .snp-thumbs{gap:10px}
@@ -1063,26 +1118,14 @@ a.snp-cta{text-decoration:none}
           </div>
           <div className="snp-float" ref={floatRef}>
             <div className="snp-tilt" ref={tiltRef}>
-            {variants.map((vv, i) => (
-              <img
-                key={i}
-                ref={(el) => {
-                  shoeRefs.current[i] = el
-                }}
-                className="snp-shoe"
-                src={vv.src}
-                alt={i === active ? (listing ? vv.name : `${title} in ${vv.name}`) : ""}
-                aria-hidden={i === active ? undefined : true}
-                draggable={false}
-                style={{ visibility: i === active ? "visible" : "hidden" }}
-              />
-            ))}
-              <span
-                className="snp-shoe snp-sheen"
-                ref={sheenRef}
-                aria-hidden="true"
-                style={{ WebkitMaskImage: `url("${variants[active]?.src}")`, maskImage: `url("${variants[active]?.src}")` }}
-              />
+              {listing && frame === "polaroid" ? (
+                <div className="snp-pol">
+                  <div className="snp-pol-photo">{pictures}</div>
+                  <span className="snp-pol-cap snp-fade" key={"c" + active}>{cur?.name}</span>
+                </div>
+              ) : (
+                pictures
+              )}
             </div>
           </div>
           {loupeOn && (
