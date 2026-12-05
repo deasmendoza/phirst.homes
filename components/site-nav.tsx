@@ -16,7 +16,8 @@ const LINKS = [
  * and sized to the screen; once the hero has scrolled away it becomes a compact dark bar.
  * (Below 1024px, MobileHeader does this job.)
  */
-export function SiteNav({ fixedSection }: { fixedSection?: string } = {}) {
+export function SiteNav({ fixedSection, hiddenOnHero = false }: { fixedSection?: string; hiddenOnHero?: boolean } = {}) {
+  // hiddenOnHero: no menu over the hero.
   // fixedSection: a page of its own (e.g. /application) keeps one menu item lit and the bar compact.
   const [section, setSection] = useState(fixedSection ?? 'hero');
   useEffect(() => {
@@ -54,6 +55,8 @@ export function SiteNav({ fixedSection }: { fixedSection?: string } = {}) {
   }, []);
 
   const compact = section !== 'hero';
+  // Some heroes carry their own links, so the menu stays away until the hero has scrolled past.
+  if (hiddenOnHero && !compact) return null;
 
   return (
     <header

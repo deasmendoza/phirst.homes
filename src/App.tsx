@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Hero } from '@/components/hero';
 import { HeroScroll } from '@/components/hero-scroll';
+import { PixelHero } from '@/components/ui/pixel-perfect-hero';
 import { pickHero } from '@/src/hero-config';
 import { MobileHeader } from '@/components/mobile-header';
 import { Calculator } from '@/components/calculator';
@@ -20,6 +21,16 @@ import { SignInDialog } from '@/components/admin/sign-in-dialog';
 
 // The private admin is loaded only on /admin, so the public site never carries it.
 const AdminPage = lazy(() => import('@/components/admin/admin-page'));
+
+// The moving row at the bottom of the hero: the menu sections (Contact has its own link above it).
+const HERO_LINKS = [
+  { label: 'House Models', href: '/house-models' },
+  { label: 'Locations', href: '/locations' },
+  { label: 'Calculator', href: '/calculator' },
+  { label: 'Requirements', href: '/requirements' },
+  { label: 'Book a Viewing', href: '/book-a-viewing' },
+  { label: 'Careers', href: '/careers' },
+];
 
 const DESKTOP = '(min-width: 1024px)';
 
@@ -119,13 +130,30 @@ function Home({ login = false }: { login?: boolean }) {
       )}
       <AuroraBackground />
       <MobileHeader />
-      <SiteNav />
+      <SiteNav hiddenOnHero={heroVariant === 'pixel'} />
       <main className="relative z-10">
         {/* The hero keeps its own solid night backdrop: the shared gold glow background starts below it.
             Below 1024px (phones and tablets) there is no hero: the page opens on the House Models. */}
         {desktop && (
           <div className="bg-night">
-            {heroVariant === 'original' ? <Hero desktop={desktop} /> : <HeroScroll />}
+            {heroVariant === 'original' ? (
+              <Hero desktop={desktop} />
+            ) : heroVariant === 'scroll' ? (
+              <HeroScroll />
+            ) : (
+              <PixelHero
+                word1="Team M"
+                word2="BigTime"
+                description="Accredited sellers of PHirst homes. Find your house model, compute your payment and book a viewing with our team."
+                primaryCta="Sign In"
+                onPrimaryClick={() => setSignIn(true)}
+                secondaryCta="View Houses"
+                secondaryHref="/house-models"
+                contactLabel="Contact Our Team"
+                contactHref="/contact"
+                links={HERO_LINKS}
+              />
+            )}
           </div>
         )}
         <HouseModels />
