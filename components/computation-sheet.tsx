@@ -26,7 +26,7 @@ function inline(src: string, type: 'image/png' | 'image/jpeg'): Promise<string> 
           c.height = img.naturalHeight;
           const ctx = c.getContext('2d')!;
           if (type === 'image/jpeg') {
-            ctx.fillStyle = '#0b1334';
+            ctx.fillStyle = '#141414';
             ctx.fillRect(0, 0, c.width, c.height);
           }
           ctx.drawImage(img, 0, 0);
@@ -98,10 +98,10 @@ function payments(d: SheetData): { label: string; amount: number; note?: string;
 }
 
 const CSS = `
-.cs{width:${SHEET_W}px;height:${SHEET_H}px;position:relative;overflow:hidden;background:#fff;color:#16181d;font-family:Montserrat,"Segoe UI",Arial,sans-serif;text-align:left;line-height:1.25}
+.cs{width:${SHEET_W}px;height:${SHEET_H}px;position:relative;overflow:hidden;background:#fff;color:#181818;font-family:Montserrat,"Segoe UI",Arial,sans-serif;text-align:left;line-height:1.25}
 .cs *{box-sizing:border-box;margin:0;padding:0}
 .cs-wm{position:absolute;left:50%;top:55%;width:620px;transform:translate(-50%,-50%);opacity:.05}
-.cs-head{display:flex;align-items:center;gap:26px;background:#0b1334;color:#fff;padding:32px 60px;border-bottom:6px solid #f2b63c}
+.cs-head{display:flex;align-items:center;gap:26px;background:#141414;color:#fff;padding:32px 60px;border-bottom:6px solid #f2b63c}
 .cs-head img{width:88px;height:88px}
 .cs-title{font-family:"Playfair Display",Georgia,serif;font-size:44px;font-weight:600;letter-spacing:.02em}
 .cs-sub{font-size:17px;color:#f0d48a;margin-top:6px;letter-spacing:.08em}
@@ -109,7 +109,7 @@ const CSS = `
 .cs-tag{display:inline-block;background:#f2b63c;color:#14100a;font-weight:800;border-radius:999px;padding:6px 18px;font-size:16px;margin-bottom:6px}
 .cs-wrap{padding:28px 60px 0}
 .cs-unit{display:flex;align-items:stretch;border:1.5px solid #e4dccb;border-radius:14px;overflow:hidden;background:#fbf8f1;height:122px}
-.cs-pic{width:230px;height:100%;flex:none;object-fit:cover;background:#0b1334}
+.cs-pic{width:230px;height:100%;flex:none;object-fit:cover;background:#141414}
 .cs-unit.tall{height:150px}
 .cs-unit.tall .cs-pic{width:120px;object-position:center bottom}
 .cs-cell{flex:1;padding:0 18px;border-left:1px solid #e4dccb;display:flex;flex-direction:column;justify-content:center;min-width:0}
@@ -120,21 +120,21 @@ const CSS = `
 .cs-pbl>div{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 8px}
 .cs-pbl>div+div{border-left:1px dashed #e4dccb}
 .cs-cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:30px}
-.cs-h{font-size:17px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#0b1334;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cs-h{font-size:17px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#141414;display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .cs-h:before{content:"";width:6px;height:20px;background:#f2b63c;border-radius:3px}
 .cs-box{border:1.5px solid #e4dccb;border-radius:12px;overflow:hidden}
 .cs-row{display:flex;justify-content:space-between;gap:16px;padding:10px 16px;font-size:18px}
 .cs-row b,.cs-r{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}
 .cs-ind{padding-left:34px;color:#555}
 .cs-sum{background:#f3ecdc;font-weight:700}
-.cs-tot{background:#0b1334;color:#fff;font-weight:700;font-size:19px}
+.cs-tot{background:#141414;color:#fff;font-weight:700;font-size:19px}
 .cs-hi{background:#f0d48a;font-weight:800;font-size:20px}
 .cs-hi b{font-weight:800}
 .cs-note{font-size:13px;color:#a2652a;margin:8px 4px 0}
 .cs-grey{color:#666}
 .cs-sched .cs-row{padding:var(--cs-pad,9px) 16px;font-size:18px}
 .cs-sched .cs-row:nth-child(even){background:#fbf8f1}
-.cs-sched .cs-row.cs-tot{background:#0b1334}
+.cs-sched .cs-row.cs-tot{background:#141414}
 .cs-amort{display:grid;gap:12px;margin-top:2px}
 .cs-amort>div{border:1.5px solid #e4dccb;border-radius:12px;padding:14px 16px;background:#fbf8f1}
 .cs-amort>div.on{background:#f0d48a;border-color:#e2b851}
@@ -143,7 +143,7 @@ const CSS = `
 .cs-m{font-size:var(--cs-m,30px);font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cs-mri{font-size:13px;color:#555;margin-top:2px}
 .cs-foot{position:absolute;left:60px;right:60px;bottom:26px;display:flex;justify-content:space-between;align-items:flex-end;gap:30px;border-top:1.5px solid #e4dccb;padding-top:14px;font-size:14px;color:#555;line-height:1.6}
-.cs-foot b{color:#0b1334}
+.cs-foot b{color:#141414}
 `;
 
 function Row({ className = '', children, value }: { className?: string; children: ReactNode; value: ReactNode }) {

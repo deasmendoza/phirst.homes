@@ -113,7 +113,7 @@ export function Locations() {
                       }
                     }}
                   >
-                    <rect x={box[0]} y={box[1]} width={w} height={h} rx="8" fill={active ? '#f2b63c' : 'rgba(5,7,13,0.86)'} stroke="#f2b63c" strokeWidth="1.4" />
+                    <rect x={box[0]} y={box[1]} width={w} height={h} rx="8" fill={active ? '#f2b63c' : 'rgba(7,7,7,0.86)'} stroke="#f2b63c" strokeWidth="1.4" />
                     <g transform={`translate(${box[0] + 12} ${box[1] + 17})`} fill={active ? '#14100a' : '#f2b63c'}>
                       <path d="M14 0a10.5 10.5 0 0 0-10.5 10.5C3.5 18.3 14 28 14 28s10.5-9.7 10.5-17.5A10.5 10.5 0 0 0 14 0Zm0 14.4a3.9 3.9 0 1 1 0-7.8 3.9 3.9 0 0 1 0 7.8Z" />
                     </g>
@@ -189,13 +189,13 @@ export function Locations() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search project or location…"
-                className="h-10 w-full rounded-lg border border-white/45 bg-[#0a1120]/80 pl-10 pr-3 text-[14px] text-white placeholder:text-white/55 focus:border-gold focus:outline-none"
+                className="h-10 w-full rounded-lg border border-white/45 bg-[#111111]/80 pl-10 pr-3 text-[14px] text-white placeholder:text-white/55 focus:border-gold focus:outline-none"
               />
             </label>
           </div>
 
           {groups.length === 0 ? (
-            <p className="mt-8 rounded-xl border border-white/20 bg-[#0a1120]/80 px-5 py-8 text-center text-white/80">No development matches “{query}”.</p>
+            <p className="mt-8 rounded-xl border border-white/20 bg-[#111111]/80 px-5 py-8 text-center text-white/80">No development matches “{query}”.</p>
           ) : (
             <div className="mt-5 grid items-start gap-4 lg:grid-cols-2">
               {/* The open group. On desktop it is never taller than the column of other provinces
@@ -203,7 +203,7 @@ export function Locations() {
                   the same size whichever province is open. */}
               {open && (
                 <div className="lg:relative lg:min-h-[330px] lg:self-stretch">
-                <div className="flex flex-col overflow-hidden rounded-xl border border-gold/70 bg-[#0a1120]/88 lg:absolute lg:inset-x-0 lg:top-0 lg:max-h-full">
+                <div className="flex flex-col overflow-hidden rounded-xl border border-gold/70 bg-[#111111]/88 lg:absolute lg:inset-x-0 lg:top-0 lg:max-h-full">
                   <h3>
                     <button
                       type="button"
@@ -239,7 +239,7 @@ export function Locations() {
                       type="button"
                       aria-expanded="false"
                       onClick={() => setOpenId(g.id)}
-                      className="flex w-full items-center gap-3 rounded-xl border border-white/30 bg-[#0a1120]/88 px-4 py-2.5 text-left text-white transition hover:border-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                      className="flex w-full items-center gap-3 rounded-xl border border-white/30 bg-[#111111]/88 px-4 py-2.5 text-left text-white transition hover:border-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                     >
                       <PinIcon className="size-5 text-gold" />
                       <span className="text-[17px] font-bold">{g.name}</span>

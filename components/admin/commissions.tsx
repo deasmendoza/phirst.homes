@@ -22,7 +22,7 @@ const IMP: [string, string, string] = ['118,939.88', '356,819.64', '594,699.40']
 const TONE: Record<Tone, string> = {
   gray: 'bg-white/[0.09] text-white',
   light: 'bg-white/[0.04] text-white',
-  blue: 'bg-[#0e3a63]/70 text-white',
+  blue: 'bg-[#313131]/70 text-white',
   total: 'bg-[#f2b63c] font-bold text-[#141414]',
 };
 

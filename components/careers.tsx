@@ -32,7 +32,7 @@ export function Careers() {
           <div className="relative mx-auto aspect-[2/3] w-full lg:h-[min(78vh,780px)] lg:w-auto">
             {/* frame */}
             <div
-              className="absolute inset-0 rounded-[28px] border-2 border-[#d9a94a] bg-[radial-gradient(ellipse_at_12%_22%,rgba(231,207,155,0.32),transparent_46%),radial-gradient(ellipse_at_92%_58%,rgba(194,147,58,0.2),transparent_42%),linear-gradient(180deg,#0e1424,#06080e)] shadow-[0_30px_90px_rgba(0,0,0,0.65),0_0_60px_rgba(231,207,155,0.12)]"
+              className="absolute inset-0 rounded-[28px] border-2 border-[#d9a94a] bg-[radial-gradient(ellipse_at_12%_22%,rgba(231,207,155,0.32),transparent_46%),radial-gradient(ellipse_at_92%_58%,rgba(194,147,58,0.2),transparent_42%),linear-gradient(180deg,#141414,#080808)] shadow-[0_30px_90px_rgba(0,0,0,0.65),0_0_60px_rgba(231,207,155,0.12)]"
               aria-hidden="true"
             />
             {/* the picture is cut off at the frame's bottom corners but not at its top */}
@@ -48,7 +48,7 @@ export function Careers() {
               />
             </div>
             {/* name and position */}
-            <div className="absolute inset-x-[6%] bottom-[2.5%] rounded-2xl border border-[#d9a94a] bg-[#080b13]/90 px-4 pb-2.5 pt-2 text-center shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+            <div className="absolute inset-x-[6%] bottom-[2.5%] rounded-2xl border border-[#d9a94a] bg-[#0b0b0b]/90 px-4 pb-2.5 pt-2 text-center shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
               <p className="font-serif text-[clamp(22px,2vw,36px)] font-semibold italic leading-tight text-white">Marielle Medina</p>
               <div className="mt-1 flex items-center gap-3">
                 <span className="h-px flex-1 bg-[#d9a94a]/80" aria-hidden="true" />
@@ -99,7 +99,7 @@ export function Careers() {
           </p>
 
           {/* Requirements */}
-          <div className="mt-5 rounded-2xl border border-[#e7cf9b]/55 bg-[linear-gradient(180deg,rgba(16,27,51,0.72),rgba(7,10,19,0.72))] px-5 py-4 backdrop-blur-sm xl:px-7">
+          <div className="mt-5 rounded-2xl border border-[#e7cf9b]/55 bg-[linear-gradient(180deg,rgba(26,26,26,0.72),rgba(10,10,10,0.72))] px-5 py-4 backdrop-blur-sm xl:px-7">
             <div className="flex items-center justify-between gap-3 border-b border-white/15 pb-2.5">
               <h3 className="text-[clamp(12px,1vw,16px)] font-bold tracking-[0.2em]" style={{ color: CHAMPAGNE }}>
                 INITIAL DOCUMENTARY REQUIREMENTS
@@ -136,7 +136,7 @@ export function Careers() {
               href="/careers/application"
               className={`${GOLD_BUTTON} inline-flex h-[54px] w-full items-center justify-center gap-3 rounded-xl px-7 text-[19px] sm:w-auto font-bold text-[#14100a] shadow-[0_10px_30px_rgba(231,207,155,0.22)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
             >
-              <span className="grid size-9 place-items-center rounded-full bg-[#0a1020] text-[#f1dcaa]">
+              <span className="grid size-9 place-items-center rounded-full bg-[#101010] text-[#f1dcaa]">
                 <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <circle cx="9" cy="8.5" r="3" />
                   <path d="M3 19.5c.4-3.3 2.8-5 6-5s5.6 1.7 6 5M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14.8c2 .6 3.2 2.2 3.5 4.7" />
@@ -146,7 +146,7 @@ export function Careers() {
             </a>
             <a
               href={`mailto:${EMAIL}`}
-              className="inline-flex h-[54px] w-full items-center justify-center gap-3 whitespace-nowrap rounded-xl border border-white/45 bg-[#0a1120]/80 px-4 text-[15px] sm:w-auto sm:px-6 sm:text-[17px] font-bold text-white transition hover:border-[#f1dcaa] hover:bg-[#101b33] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f1dcaa]"
+              className="inline-flex h-[54px] w-full items-center justify-center gap-3 whitespace-nowrap rounded-xl border border-white/45 bg-[#111111]/80 px-4 text-[15px] sm:w-auto sm:px-6 sm:text-[17px] font-bold text-white transition hover:border-[#f1dcaa] hover:bg-[#1a1a1a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f1dcaa]"
             >
               <svg viewBox="0 0 24 24" className="size-6 text-[#e7cf9b]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="3" y="5.5" width="18" height="13" rx="2" />

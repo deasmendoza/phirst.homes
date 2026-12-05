@@ -214,7 +214,7 @@ function Initial() {
           </li>
         ))}
       </ol>
-      <div className="mt-auto flex items-center gap-4 rounded-xl border border-[#e0bf78]/60 bg-[#0a1120]/80 px-5 py-4">
+      <div className="mt-auto flex items-center gap-4 rounded-xl border border-[#e0bf78]/60 bg-[#111111]/80 px-5 py-4">
         <Glyph name="clock" className="size-11 text-[#e0bf78]" />
         <div>
           <div className="text-[16px] font-bold text-[#e7cf9b]">Holding Stage</div>
@@ -239,7 +239,7 @@ function NextList({ active, onPick }: { active: number | null; onPick: (i: numbe
             aria-pressed={on}
             onClick={() => onPick(i)}
             className={`flex w-full items-center gap-4 rounded-xl border px-4 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e7cf9b] ${
-              on ? 'border-[#e0bf78] bg-[#e0bf78]/15' : 'border-white/20 bg-[#0a1120]/80 hover:border-[#e0bf78]/60'
+              on ? 'border-[#e0bf78] bg-[#e0bf78]/15' : 'border-white/20 bg-[#111111]/80 hover:border-[#e0bf78]/60'
             }`}
           >
             <Glyph name={s.icon} className="size-7 text-[#e0bf78]" />
@@ -297,7 +297,7 @@ function Detail({ index, onClose }: { index: number; onClose: () => void }) {
   );
 }
 
-const BOX = 'rounded-2xl border border-white/20 bg-[#0a1120]/90 p-5 backdrop-blur-sm sm:p-6';
+const BOX = 'rounded-2xl border border-white/20 bg-[#111111]/90 p-5 backdrop-blur-sm sm:p-6';
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**

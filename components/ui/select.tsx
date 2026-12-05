@@ -105,7 +105,7 @@ export function Select({ label, placeholder, value, options, onChange, disabled,
         className={
           buttonClass
             ? buttonClass({ open, selected: !!selected })
-            : `flex h-11 w-full items-center justify-between gap-2 rounded-lg border bg-[#0b1322] px-3.5 text-left text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:cursor-not-allowed disabled:opacity-45 ${
+            : `flex h-11 w-full items-center justify-between gap-2 rounded-lg border bg-[#121212] px-3.5 text-left text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:cursor-not-allowed disabled:opacity-45 ${
                 open ? 'border-gold' : 'border-white/25 hover:border-white/50'
               } ${selected ? 'text-white' : 'text-white/55'}`
         }
@@ -117,7 +117,7 @@ export function Select({ label, placeholder, value, options, onChange, disabled,
       </button>
 
       {open && (
-        <div className="absolute inset-x-0 top-[calc(100%+4px)] z-40 overflow-hidden rounded-lg border border-black/10 bg-[#f7f4ec] text-[#16181d] shadow-2xl shadow-black/60">
+        <div className="absolute inset-x-0 top-[calc(100%+4px)] z-40 overflow-hidden rounded-lg border border-black/10 bg-[#f7f4ec] text-[#181818] shadow-2xl shadow-black/60">
           {searchable && (
             <div className="border-b border-black/10 p-2">
               <input

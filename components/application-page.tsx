@@ -18,10 +18,10 @@ const FIXED: [string, string][] = [
 const FOCUS_PROJECTS = ['SOMA 1', 'SOMA 2', 'SOMA 3'];
 
 const INPUT =
-  'h-11 w-full min-w-0 rounded-[10px] border border-[#d9b35f]/75 bg-[#040b1a]/70 px-3 text-[15px] text-white outline-none transition [color-scheme:dark] placeholder:text-white/35 focus:border-gold-soft focus:ring-2 focus:ring-gold/35 read-only:cursor-default read-only:text-white/75';
+  'h-11 w-full min-w-0 rounded-[10px] border border-[#d9b35f]/75 bg-[#0b0b0b]/70 px-3 text-[15px] text-white outline-none transition [color-scheme:dark] placeholder:text-white/35 focus:border-gold-soft focus:ring-2 focus:ring-gold/35 read-only:cursor-default read-only:text-white/75';
 const LABEL = 'mb-1 block text-[14px] font-semibold text-white';
 const CARD =
-  'rounded-[22px] border border-[#d9a94a]/70 bg-[linear-gradient(180deg,rgba(9,20,42,0.92),rgba(5,11,26,0.92))] p-5 shadow-[0_24px_70px_rgba(0,0,0,0.45)] sm:p-7';
+  'rounded-[22px] border border-[#d9a94a]/70 bg-[linear-gradient(180deg,rgba(19,19,19,0.92),rgba(11,11,11,0.92))] p-5 shadow-[0_24px_70px_rgba(0,0,0,0.45)] sm:p-7';
 const HEADING = 'font-serif text-[clamp(22px,2.2vw,30px)] font-semibold text-gold-soft';
 
 const Star = () => (

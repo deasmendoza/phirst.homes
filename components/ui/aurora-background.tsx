@@ -41,7 +41,7 @@ function makeStars(count: number) {
 export const AuroraBackground = memo(function AuroraBackground({
   className = "",
   starCount = 60,
-  gradientColors = ["var(--aurora-color1, rgba(242,182,60,0.16))", "var(--aurora-color2, rgba(194,147,58,0.12))"],
+  gradientColors = ["var(--aurora-color1, rgba(242,182,60,0.06))", "var(--aurora-color2, rgba(194,147,58,0.045))"],
   ariaLabel = "Soft gold glow background",
 }: AuroraBackgroundProps) {
   const [colorA, colorB] = gradientColors;
@@ -60,9 +60,9 @@ export const AuroraBackground = memo(function AuroraBackground({
 
         {/* Blurred gold glows */}
         <div className="absolute inset-0 mix-blend-screen">
-          <div className="absolute -left-1/4 -top-1/4 h-1/2 w-1/2 rounded-full bg-[#F2B63C] opacity-[0.16] blur-3xl" />
-          <div className="absolute -bottom-1/4 -right-1/4 h-1/2 w-1/2 rounded-full bg-[#C2933A] opacity-[0.18] blur-3xl" />
-          <div className="absolute left-1/3 top-1/3 h-1/3 w-1/3 rounded-full bg-[#FFD77A] opacity-[0.07] blur-3xl" />
+          <div className="absolute -left-1/4 -top-1/4 h-1/2 w-1/2 rounded-full bg-[#F2B63C] opacity-[0.06] blur-3xl" />
+          <div className="absolute -bottom-1/4 -right-1/4 h-1/2 w-1/2 rounded-full bg-[#C2933A] opacity-[0.07] blur-3xl" />
+          <div className="absolute left-1/3 top-1/3 h-1/3 w-1/3 rounded-full bg-[#FFD77A] opacity-[0.025] blur-3xl" />
         </div>
 
         {/* Static stars */}

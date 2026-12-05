@@ -4,7 +4,7 @@ import { login } from '@/components/admin/api';
 // The staff sign-in box. It pops up when the PHirst logo is clicked, and opens by itself on /login. A wrong password never says which half was wrong.
 
 const INPUT =
-  'h-11 w-full rounded-[10px] border border-[#d9b35f]/75 bg-[#040b1a]/80 px-3 text-[15px] text-white outline-none placeholder:text-white/35 focus:border-gold-soft focus:ring-2 focus:ring-gold/35';
+  'h-11 w-full rounded-[10px] border border-[#d9b35f]/75 bg-[#0b0b0b]/80 px-3 text-[15px] text-white outline-none placeholder:text-white/35 focus:border-gold-soft focus:ring-2 focus:ring-gold/35';
 
 export function SignInForm({ onDone }: { onDone: () => void }) {
   const [user, setUser] = useState('');
@@ -36,7 +36,7 @@ export function SignInForm({ onDone }: { onDone: () => void }) {
         <input id="adm-pass" type="password" className={INPUT} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" required />
       </div>
       {error && <p role="alert" className="text-[14px] font-semibold text-[#ff9c8f]">{error}</p>}
-      <button disabled={busy} className="h-12 rounded-full bg-[linear-gradient(100deg,#c2933a,#ecca7c_42%,#e3bb63_62%,#c79a3f)] text-[15px] font-bold text-[#171c3a] disabled:opacity-60">
+      <button disabled={busy} className="h-12 rounded-full bg-[linear-gradient(100deg,#c2933a,#ecca7c_42%,#e3bb63_62%,#c79a3f)] text-[15px] font-bold text-[#1e1e1e] disabled:opacity-60">
         {busy ? 'One moment…' : 'Sign in'}
       </button>
     </form>
@@ -53,7 +53,7 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && ref.current?.close()}
-      className="m-auto w-[min(92vw,420px)] rounded-[22px] border border-[#d9a94a]/70 bg-[linear-gradient(180deg,#0b1730,#050b1a)] p-0 text-white shadow-[0_24px_70px_rgba(0,0,0,0.6)] backdrop:bg-black/70"
+      className="m-auto w-[min(92vw,420px)] rounded-[22px] border border-[#d9a94a]/70 bg-[linear-gradient(180deg,#161616,#0b0b0b)] p-0 text-white shadow-[0_24px_70px_rgba(0,0,0,0.6)] backdrop:bg-black/70"
     >
       <div className="p-6 sm:p-8">
         <SignInForm onDone={() => (location.href = '/admin')} />

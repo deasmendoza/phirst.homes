@@ -10,7 +10,7 @@ import { loadInventory, type Unit } from '@/lib/inventory';
 const GOLD = '#f2b63c';
 const THEME = {
   ['--color-foreground' as string]: '#ffffff',
-  ['--color-background' as string]: '#05070d',
+  ['--color-background' as string]: '#070707',
   ['--color-muted-foreground' as string]: 'rgba(255,255,255,0.7)',
 };
 
@@ -129,7 +129,7 @@ export function HouseModels() {
         variants={variants}
         defaultVariant={first}
         accent={GOLD}
-        accentText="#171c3a"
+        accentText="#1e1e1e"
         wordSize={5.5}
         style={THEME}
         loupe={false}

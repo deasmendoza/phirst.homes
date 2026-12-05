@@ -150,13 +150,13 @@ function Icon({ name, className = 'size-6' }: { name: string; className?: string
 }
 
 const INPUT =
-  'h-9 lg:h-[clamp(30px,4.3vh,38px)] w-full min-w-0 rounded-[10px] border border-[#d9b35f]/75 bg-[#040b1a]/70 px-3 text-[15px] text-white outline-none transition [color-scheme:dark] placeholder:text-white/35 focus:border-gold-soft focus:ring-2 focus:ring-gold/35';
+  'h-9 lg:h-[clamp(30px,4.3vh,38px)] w-full min-w-0 rounded-[10px] border border-[#d9b35f]/75 bg-[#0b0b0b]/70 px-3 text-[15px] text-white outline-none transition [color-scheme:dark] placeholder:text-white/35 focus:border-gold-soft focus:ring-2 focus:ring-gold/35';
 // Date and time boxes: phones draw them wider than their box unless the native look is switched off.
 const PICKER = 'block max-w-full appearance-none text-left [&::-webkit-date-and-time-value]:min-h-[1.4em] [&::-webkit-date-and-time-value]:text-left';
 const SMALL =
-  'h-8 w-full min-w-0 max-w-full rounded-lg border border-[#d9b35f]/75 bg-[#040b1a]/70 px-2.5 text-[14px] text-white outline-none transition [color-scheme:dark] placeholder:text-white/35 focus:border-gold-soft focus:ring-2 focus:ring-gold/35';
+  'h-8 w-full min-w-0 max-w-full rounded-lg border border-[#d9b35f]/75 bg-[#0b0b0b]/70 px-2.5 text-[14px] text-white outline-none transition [color-scheme:dark] placeholder:text-white/35 focus:border-gold-soft focus:ring-2 focus:ring-gold/35';
 const selectLook = ({ open, selected }: { open: boolean; selected: boolean }) =>
-  `flex h-9 lg:h-[clamp(30px,4.3vh,38px)] w-full min-w-0 items-center justify-between gap-2 rounded-[10px] border bg-[#040b1a]/70 px-3 text-left text-[15px] outline-none transition focus-visible:border-gold-soft focus-visible:ring-2 focus-visible:ring-gold/35 ${
+  `flex h-9 lg:h-[clamp(30px,4.3vh,38px)] w-full min-w-0 items-center justify-between gap-2 rounded-[10px] border bg-[#0b0b0b]/70 px-3 text-left text-[15px] outline-none transition focus-visible:border-gold-soft focus-visible:ring-2 focus-visible:ring-gold/35 ${
     open ? 'border-gold-soft ring-2 ring-gold/35' : 'border-[#d9b35f]/75'
   } ${selected ? 'text-white' : 'text-white/45'}`;
 const LABEL = 'text-[14px] font-semibold leading-tight text-white xl:text-[15px]';
@@ -306,7 +306,7 @@ export function BookViewing() {
         </div>
 
         {/* ---------- Booking form ---------- */}
-        <div className="rounded-[26px] border-2 border-[#d9a94a] bg-[linear-gradient(180deg,rgba(9,20,42,0.94),rgba(5,11,26,0.94))] px-4 py-5 shadow-[0_24px_70px_rgba(0,0,0,0.55),0_0_34px_rgba(242,182,60,0.12)] sm:px-7 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:py-[clamp(14px,2.2vh,26px)]">
+        <div className="rounded-[26px] border-2 border-[#d9a94a] bg-[linear-gradient(180deg,rgba(19,19,19,0.94),rgba(11,11,11,0.94))] px-4 py-5 shadow-[0_24px_70px_rgba(0,0,0,0.55),0_0_34px_rgba(242,182,60,0.04)] sm:px-7 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:py-[clamp(14px,2.2vh,26px)]">
           <div className="flex items-center gap-4 border-b border-[#d9a94a]/80 pb-2.5">
             <Icon name="calendar" className="size-11 text-gold lg:size-12" />
             <div className="min-w-0">
@@ -458,7 +458,7 @@ export function BookViewing() {
             />
           </div>
 
-          <div className="mx-auto mt-3 flex max-w-[760px] items-center gap-5 rounded-[22px] border-2 border-[#d9a94a] bg-[#050d1f]/80 px-5 py-3 lg:px-7">
+          <div className="mx-auto mt-3 flex max-w-[760px] items-center gap-5 rounded-[22px] border-2 border-[#d9a94a] bg-[#0d0d0d]/80 px-5 py-3 lg:px-7">
             <Icon name="pin" className="size-11 text-gold lg:size-14" />
             <p className="border-l border-white/40 pl-5 text-[clamp(15px,1.25vw,23px)] leading-snug text-white/95">
               Pickup is at a designated landmark or agreed destination near your location.

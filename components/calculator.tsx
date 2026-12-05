@@ -329,7 +329,7 @@ export function Calculator() {
           </div>
 
           <form
-            className="space-y-3.5 rounded-2xl border border-white/20 bg-[#0a1120]/85 p-5 backdrop-blur-sm"
+            className="space-y-3.5 rounded-2xl border border-white/20 bg-[#111111]/85 p-5 backdrop-blur-sm"
             onSubmit={(e) => {
               e.preventDefault();
               if (complete) setComputed(true);
@@ -437,7 +437,7 @@ export function Calculator() {
         </div>
 
         {/* ---------- Result: how to use the calculator, then the Sample Computation Sheet ---------- */}
-        <div id="calculator-result" data-view={sheet ? 'computation' : 'howto'} className="flex min-w-0 flex-col rounded-2xl border border-white/20 bg-[#0a1120]/90 p-5 backdrop-blur-sm" aria-live="polite">
+        <div id="calculator-result" data-view={sheet ? 'computation' : 'howto'} className="flex min-w-0 flex-col rounded-2xl border border-white/20 bg-[#111111]/90 p-5 backdrop-blur-sm" aria-live="polite">
           {status === 'error' && (
             <Notice icon="nounit" title="Inventory is unavailable right now" tone="red">
               We could not load the list of available units. Please try again in a few minutes.

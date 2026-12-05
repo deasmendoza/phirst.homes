@@ -25,7 +25,7 @@ export function NotFoundPage() {
       </h1>
       <a
         href="/"
-        className="mt-8 inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-[15px] font-semibold text-[#171c3a] no-underline transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft"
+        className="mt-8 inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-[15px] font-semibold text-[#1e1e1e] no-underline transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft"
       >
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M3 10.5 12 3l9 7.5" />

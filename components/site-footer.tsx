@@ -41,7 +41,7 @@ const MESSENGER = 'https://m.me/marielle.medina.16';
 const VIBER = `viber://chat?number=${encodeURIComponent(MOBILE.tel)}`;
 
 const BUTTON =
-  'inline-flex h-[58px] items-center justify-center gap-3 whitespace-nowrap rounded-xl border border-white/45 bg-[#0a1120]/80 px-5 text-[15px] font-bold text-white transition hover:border-[#f1dcaa] hover:bg-[#101b33] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f1dcaa] sm:px-6 sm:text-[17px]';
+  'inline-flex h-[58px] items-center justify-center gap-3 whitespace-nowrap rounded-xl border border-white/45 bg-[#111111]/80 px-5 text-[15px] font-bold text-white transition hover:border-[#f1dcaa] hover:bg-[#1a1a1a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f1dcaa] sm:px-6 sm:text-[17px]';
 
 function ContactButtons() {
   return (

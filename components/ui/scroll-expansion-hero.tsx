@@ -201,7 +201,7 @@ const ScrollExpandMedia = ({
     : [title ? title.split(" ")[0] : "", title ? title.split(" ").slice(1).join(" ") : ""];
 
   const titleClass =
-    "font-serif text-[clamp(40px,6.2vw,108px)] font-semibold leading-[1.05] transition-none [paint-order:stroke_fill] [-webkit-text-stroke:0.06em_rgba(5,7,13,0.9)] [text-shadow:0_3px_6px_rgba(0,0,0,0.85),0_0_36px_rgba(0,0,0,0.75)]";
+    "font-serif text-[clamp(40px,6.2vw,108px)] font-semibold leading-[1.05] transition-none [paint-order:stroke_fill] [-webkit-text-stroke:0.06em_rgba(7,7,7,0.9)] [text-shadow:0_3px_6px_rgba(0,0,0,0.85),0_0_36px_rgba(0,0,0,0.75)]";
 
   return (
     <div
