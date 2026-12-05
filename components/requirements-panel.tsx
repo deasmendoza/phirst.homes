@@ -198,10 +198,10 @@ function BoxTitle({ icon, title, sub }: { icon: string; title: ReactNode; sub: s
 
 function Initial() {
   return (
-    <div className="flex flex-1 flex-col gap-5">
+    <div className="flex flex-1 flex-col gap-4">
       <ol className="divide-y divide-white/12">
         {INITIAL.map((r, i) => (
-          <li key={r.title} className="flex items-start gap-4 py-3.5 first:pt-0 last:pb-0">
+          <li key={r.title} className="flex items-start gap-4 py-3 first:pt-0 last:pb-0">
             <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-[#e0bf78]/45 bg-[#e0bf78]/10 text-[#e7cf9b]">
               <Glyph name={r.icon} />
             </span>
@@ -214,6 +214,14 @@ function Initial() {
           </li>
         ))}
       </ol>
+      {/* The 35% rule used by Pag-IBIG and the banks (owner, 5 Dec 2026): a reminder only, not computed. */}
+      <p className="flex items-start gap-3 rounded-xl border border-[#e0bf78]/45 bg-[#e0bf78]/[0.07] px-4 py-2.5 text-[14px] leading-snug text-white/85">
+        <Glyph name="wallet" className="mt-0.5 size-6 text-[#e0bf78]" />
+        <span>
+          <span className="font-bold text-[#e7cf9b]">Income Reminder:</span> the monthly amortization must not exceed <Gold>35%</Gold> of the buyer&apos;s gross
+          monthly income (plus co-buyer), Pag-IBIG and bank.
+        </span>
+      </p>
       <div className="mt-auto flex items-center gap-4 rounded-xl border border-[#e0bf78]/60 bg-[#111111]/80 px-5 py-4">
         <Glyph name="clock" className="size-11 text-[#e0bf78]" />
         <div>
