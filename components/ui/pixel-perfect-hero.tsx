@@ -197,13 +197,14 @@ export function PixelHero({ word1, word2, description, primaryCta, onPrimaryClic
         <div className="absolute inset-0 opacity-90" style={{ background: `radial-gradient(circle at center, transparent 0%, ${NIGHT} 100%)` }} />
       </div>
 
-      {/* Title */}
-      <h1 className="pxh-title pointer-events-none flex w-full flex-row flex-wrap items-center justify-center gap-4 px-1 text-6xl leading-none md:text-8xl lg:gap-6 lg:text-9xl">
-        <span className="font-serif font-medium italic">{word1}</span>
-        <span className="font-sans font-extrabold tracking-tighter">{word2}</span>
-      </h1>
-
-      <p className="pointer-events-none max-w-xl px-1 text-center text-xl font-light leading-relaxed text-white/85">{description}</p>
+      {/* Title, with the description under it starting below the first letter and as wide as the title */}
+      <div className="pointer-events-none flex w-fit max-w-full flex-col items-stretch">
+        <h1 className="pxh-title flex flex-row flex-wrap items-center justify-center gap-4 px-1 pb-[0.12em] text-6xl leading-[1.2] md:text-8xl lg:gap-6 lg:text-9xl">
+          <span className="font-serif font-medium italic">{word1}</span>
+          <span className="font-sans font-extrabold tracking-tighter">{word2}</span>
+        </h1>
+        <p className="mt-2 w-0 min-w-full px-1 text-left text-xl font-light leading-relaxed text-white/85">{description}</p>
+      </div>
 
       {/* Buttons */}
       <div className={`flex items-center justify-center gap-3 md:mt-4 ${fade}`} style={{ transitionDelay: '450ms' }}>

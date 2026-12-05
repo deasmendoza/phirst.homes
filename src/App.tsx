@@ -22,9 +22,8 @@ import { SignInDialog } from '@/components/admin/sign-in-dialog';
 // The private admin is loaded only on /admin, so the public site never carries it.
 const AdminPage = lazy(() => import('@/components/admin/admin-page'));
 
-// The moving row at the bottom of the hero: the menu sections (Contact has its own link above it).
+// The moving row at the bottom of the hero: the menu sections (House Models has the View Houses button, Contact has its own link above).
 const HERO_LINKS = [
-  { label: 'House Models', href: '/house-models' },
   { label: 'Locations', href: '/locations' },
   { label: 'Calculator', href: '/calculator' },
   { label: 'Requirements', href: '/requirements' },
