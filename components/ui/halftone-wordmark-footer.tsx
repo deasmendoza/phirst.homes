@@ -76,7 +76,7 @@ const PRESETS: { [K in HalftonePreset]: HalftonePalette } = {
   night: { background: "#0c0c0b", ink: "#e9e4da", warm: "#e9762b" },
   paper: { background: "#efebe3", ink: "#17150f", warm: "#c2361c" },
   ember: { background: "#160a06", ink: "#f2c48c", warm: "#ff5a1f" },
-  cobalt: { background: "#0d1b4d", ink: "#dfe7ff", warm: "#ffcd3c" },
+  cobalt: { background: "#1c1c1c", ink: "#dfe7ff", warm: "#ffcd3c" },
 }
 
 const DEFAULT_COLUMNS: FooterColumn[] = [
@@ -302,8 +302,12 @@ export default function HalftoneWordmarkFooter({
     const draw = (now: number) => {
       const o = opts.current
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.fillStyle = o.colors.background
-      ctx.fillRect(0, 0, w, h)
+      if (o.colors.background === "transparent") {
+        ctx.clearRect(0, 0, w, h) // let the page background show through
+      } else {
+        ctx.fillStyle = o.colors.background
+        ctx.fillRect(0, 0, w, h)
+      }
 
       const r = o.interactive && !reduced ? Math.max(0, o.radius) : 0
       const ringAge = ring.t < 0 ? 1e9 : now - ring.t
