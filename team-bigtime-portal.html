@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team BIGTIME · Digital Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0a1224; --navy-2:#171c3a; --ink:#05070d;
+    --gold:#d9a94a; --gold-hi:#f2b63c; --gold-soft:#ecca7c;
+    --paper:#f7f4ee; --card:#ffffff; --muted:#5b6275; --line:#e6e1d6;
+    --r:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:72px}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* Top bar */
+  .bar{position:sticky;top:0;z-index:20;background:rgba(10,18,36,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(217,169,74,.25)}
+  .bar .wrap{display:flex;align-items:center;gap:16px;height:60px}
+  .brand{font-family:Fraunces,serif;font-weight:700;color:#fff;letter-spacing:.06em;white-space:nowrap}
+  .brand span{color:var(--gold)}
+  .bar nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+  .bar nav::-webkit-scrollbar{display:none}
+  .bar nav a{color:#cfd3de;font-size:13px;font-weight:500;padding:8px 12px;border-radius:999px;white-space:nowrap}
+  .bar nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+
+  /* Hero */
+  .hero{background:radial-gradient(1200px 500px at 80% -10%,rgba(217,169,74,.28),transparent 60%),linear-gradient(160deg,var(--navy-2),var(--navy) 55%,var(--ink));color:#fff;padding:72px 0 88px}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-soft);border:1px solid rgba(236,202,124,.4);padding:6px 12px;border-radius:999px}
+  .hero h1{font-family:Fraunces,serif;font-weight:700;font-size:clamp(44px,9vw,96px);line-height:1;margin:20px 0 16px;letter-spacing:-.01em}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--gold-hi),var(--gold-soft));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{max-width:520px;color:#c9cedb;font-size:18px}
+
+  /* Quick tiles */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:-44px;position:relative}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 10px 30px -18px rgba(10,18,36,.35);transition:transform .15s,border-color .15s}
+  .tile:hover{transform:translateY(-2px);border-color:var(--gold)}
+  .tile .ic{width:36px;height:36px;border-radius:10px;background:var(--navy);color:var(--gold);display:grid;place-items:center;margin-bottom:12px}
+  .tile b{display:block;font-size:15px}
+  .tile small{color:var(--muted);font-size:12.5px}
+
+  /* Sections */
+  section.block{padding:64px 0 8px}
+  .head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+  .head h2{font-family:Fraunces,serif;font-size:clamp(26px,4vw,34px);font-weight:700}
+  .head .rule{flex:1;height:1px;background:var(--line)}
+  .sub{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:28px 0 12px}
+
+  .promo{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:linear-gradient(120deg,var(--navy),var(--navy-2));color:#fff;border-radius:var(--r);padding:26px 28px}
+  .promo .m{font-family:Fraunces,serif;font-size:28px;font-weight:700}
+  .promo .m span{color:var(--gold)}
+  .promo p{color:#b8bfcf;font-size:14px}
+
+  .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .link{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:border-color .15s,box-shadow .15s}
+  .link:hover{border-color:var(--gold);box-shadow:0 8px 24px -16px rgba(10,18,36,.4)}
+  .link .dot{flex:none;width:40px;height:40px;border-radius:10px;background:#f3ead6;color:#8a6420;display:grid;place-items:center}
+  .link b{display:block;font-size:14.5px;font-weight:600}
+  .link small{color:var(--muted);font-size:12.5px}
+  .link .arr{margin-left:auto;color:#b5ad9c;transition:transform .15s,color .15s}
+  .link:hover .arr{transform:translateX(3px);color:var(--gold)}
+
+  .soon{background:var(--card);border:1px dashed #d8d1c1;border-radius:14px;padding:22px;color:var(--muted);font-size:14px}
+
+  /* Contacts */
+  .contact{background:var(--navy);color:#fff;margin-top:72px;padding:64px 0}
+  .contact h2{font-family:Fraunces,serif;font-size:clamp(26px,4vw,34px)}
+  .contact > .wrap > p{color:#b8bfcf;margin-top:6px}
+  .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:28px}
+  .person{background:rgba(255,255,255,.04);border:1px solid rgba(217,169,74,.25);border-radius:var(--r);padding:24px}
+  .av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--gold-hi),var(--gold));color:var(--navy);font-family:Fraunces,serif;font-weight:700;font-size:19px;display:grid;place-items:center;margin-bottom:14px}
+  .person h3{font-size:18px;font-weight:600}
+  .role{color:var(--gold-soft);font-size:13px;margin-bottom:16px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+  .btn:hover{background:rgba(255,255,255,.14)}
+  .btn.primary{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+  .btn.primary:hover{background:var(--gold-hi)}
+  .detail{font-size:13px;color:#b8bfcf;margin-top:14px;line-height:1.8}
+  footer{background:var(--ink);color:#7d8396;font-size:12.5px;text-align:center;padding:22px}
+  svg{width:18px;height:18px}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a href="#top" class="brand">TEAM <span>BIGTIME</span></a>
+    <nav aria-label="Sections">
+      <a href="#sales">Sales &amp; Marketing</a>
+      <a href="#operations">Business Operations</a>
+      <a href="#links">Important Links</a>
+      <a href="#receivables">Receivables</a>
+      <a href="#payterm">Payterm</a>
+      <a href="#incentives">Incentives</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div class="wrap">
+    <span class="eyebrow">Digital Portal</span>
+    <h1>Team <em>BIGTIME</em></h1>
+    <p>An exclusive portal for Team BIGTIME sellers, accessible anytime and anywhere.</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="tiles">
+    <a class="tile" href="#sales"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg></div><b>Sales &amp; Marketing</b><small>Promos, materials, calculator</small></a>
+    <a class="tile" href="#operations"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></div><b>Business Operations</b><small>Processes &amp; forms</small></a>
+    <a class="tile" href="#links"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg></div><b>Important Links</b><small>Everything in one place</small></a>
+    <a class="tile" href="#receivables"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><b>Receivables</b><small>All about collections</small></a>
+    <a class="tile" href="#payterm"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><b>Sept 2026 Payterm</b><small>Current payment terms</small></a>
+    <a class="tile" href="#incentives"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M8.2 13.4L7 23l5-3 5 3-1.2-9.6"/></svg></div><b>Sellers' Incentives</b><small>Rewards &amp; programs</small></a>
+  </div>
+
+  <!-- SALES & MARKETING -->
+  <section class="block" id="sales">
+    <div class="head"><h2>Sales &amp; Marketing</h2><div class="rule"></div></div>
+
+    <div class="promo">
+      <div>
+        <div class="sub" style="margin:0 0 4px;color:var(--gold-soft)">Monthly promos</div>
+        <div class="m">September <span>2026</span></div>
+        <p>This month's promos for all PHIRST projects.</p>
+      </div>
+    </div>
+
+    <div class="sub">Marketing materials</div>
+    <div class="links">
+      <a class="link" href="https://drive.google.com/drive/u/2/folders/1w1BFhSbUsChvvv9QK_WQVxEPrYgDqO9E" target="_blank" rel="noopener">
+        <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span>
+        <span><b>Future Development &amp; Landmarks</b><small>Google Drive folder</small></span><span class="arr">→</span>
+      </a>
+    </div>
+
+    <div class="sub">Calculator</div>
+    <div class="links">
+      <a class="link" href="https://drive.google.com/drive/u/2/folders/1rw3uvo0rPNbAsjwtgnKASB9ZWA2Cf_8l" target="_blank" rel="noopener">
+        <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h8"/></svg></span>
+        <span><b>Sample Project Computations</b><small>Google Drive folder</small></span><span class="arr">→</span>
+      </a>
+    </div>
+
+    <div class="sub">Project websites</div>
+    <div class="links">
+      <a class="link" href="https://www.phirsteditions.com.ph/" target="_blank" rel="noopener"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v10H3z"/></svg></span><span><b>PHIRST Editions</b><small>phirsteditions.com.ph</small></span><span class="arr">→</span></a>
+      <a class="link" href="https://phirstsights.com.ph/" target="_blank" rel="noopener"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v10H3z"/></svg></span><span><b>PHIRST Sights</b><small>phirstsights.com.ph</small></span><span class="arr">→</span></a>
+      <a class="link" href="https://phirstcentrale.com.ph/" target="_blank" rel="noopener"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v10H3z"/></svg></span><span><b>PHIRST Centrale</b><small>phirstcentrale.com.ph</small></span><span class="arr">→</span></a>
+      <a class="link" href="https://www.phirstcentrale.com.ph/phirst-impressions" target="_blank" rel="noopener"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v10H3z"/></svg></span><span><b>PHIRST Impressions</b><small>phirstcentrale.com.ph</small></span><span class="arr">→</span></a>
+    </div>
+
+    <div class="sub">Virtual links</div>
+    <div class="links">
+      <a class="link" href="https://reservephirstonline.com/" target="_blank" rel="noopener"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></span><span><b>Team BIGTIME Website</b><small>reservephirstonline.com</small></span><span class="arr">→</span></a>
+    </div>
+  </section>
+
+  <section class="block" id="operations">
+    <div class="head"><h2>Business Operations</h2><div class="rule"></div></div>
+    <div class="soon">Content to follow.</div>
+  </section>
+
+  <section class="block" id="links">
+    <div class="head"><h2>Important Links</h2><div class="rule"></div></div>
+    <div class="soon">Content to follow.</div>
+  </section>
+
+  <section class="block" id="receivables">
+    <div class="head"><h2>All About Receivables</h2><div class="rule"></div></div>
+    <div class="soon">Content to follow.</div>
+  </section>
+
+  <section class="block" id="payterm">
+    <div class="head"><h2>September 2026 Payterm</h2><div class="rule"></div></div>
+    <div class="soon">Content to follow.</div>
+  </section>
+
+  <section class="block" id="incentives">
+    <div class="head"><h2>Sellers' Incentives</h2><div class="rule"></div></div>
+    <div class="soon">Content to follow.</div>
+  </section>
+</div>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2>Questions?</h2>
+    <p>We're glad to assist you.</p>
+    <div class="people">
+      <div class="person">
+        <div class="av">JH</div>
+        <h3>Jay-Ar T. Hechanova, REB</h3>
+        <div class="role">Regional Director</div>
+        <div class="actions">
+          <a class="btn primary" href="tel:+639669569902"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg>Call</a>
+          <a class="btn" href="sms:+639669569902">Text</a>
+          <a class="btn" href="mailto:jth.phirstsales@gmail.com">Email</a>
+        </div>
+        <div class="detail">0966-956-9902<br>jth.phirstsales@gmail.com</div>
+      </div>
+      <div class="person">
+        <div class="av">FH</div>
+        <h3>Francheska Joyce Herrera, REB</h3>
+        <div class="role">Regional Director</div>
+        <div class="actions">
+          <a class="btn primary" href="tel:+639068603688"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg>Call</a>
+          <a class="btn" href="sms:+639068603688">Text</a>
+          <a class="btn" href="mailto:fbh.phirstsales@gmail.com">Email</a>
+        </div>
+        <div class="detail">0906-860-3688<br>fbh.phirstsales@gmail.com</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>Team BIGTIME Digital Portal · For internal seller use</footer>
+</body>
+</html>
