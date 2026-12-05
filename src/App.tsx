@@ -148,7 +148,7 @@ function Home({ login = false }: { login?: boolean }) {
                 onPrimaryClick={() => setSignIn(true)}
                 secondaryCta="View Houses"
                 secondaryHref="/house-models"
-                contactLabel="Contact Our Team"
+                contactLabel="Contact M-BIGTIME"
                 contactHref="/contact"
                 links={HERO_LINKS}
               />
